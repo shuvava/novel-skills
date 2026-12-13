@@ -167,3 +167,94 @@ def validate_card(path: Path, library: Path | None = None) -> list[str]:
             if not (Path(library) / "samples" / f"{sid}.md").is_file():
                 errors.append(f"source {sid}: samples/{sid}.md not found")
     return errors
+
+
+class LibraryNotFound(Exception):
+    pass
+
+
+class IndexBuildError(ValueError):
+    pass
+
+
+def _expand(raw: str, env) -> Path:
+    if raw == "~" or raw.startswith("~/"):
+        home = env.get("HOME") or str(Path.home())
+        raw = home + raw[1:]
+    return Path(raw)
+
+
+def _is_library(p: Path) -> bool:
+    return (p / "cards").is_dir() and (p / "INDEX.md").is_file()
+
+
+def resolve_library(arg: str | None, cwd: Path, env) -> Path:
+    """First hit wins: --library → $NOVEL_PATTERNS → SERIES.md `patterns_library:` → the cwd."""
+    cwd = Path(cwd)
+    tried = []
+    if arg:
+        p = _expand(arg, env)
+        if p.is_dir():
+            return p
+        tried.append(f"--library {arg}: not a directory")
+    else:
+        tried.append("--library: not given")
+    if env.get("NOVEL_PATTERNS"):
+        p = _expand(env["NOVEL_PATTERNS"], env)
+        if p.is_dir():
+            return p
+        tried.append(f"NOVEL_PATTERNS {env['NOVEL_PATTERNS']}: not a directory")
+    else:
+        tried.append("NOVEL_PATTERNS: not set")
+    series = cwd / "SERIES.md"
+    if series.is_file():
+        meta, _ = read_frontmatter(series.read_text(encoding="utf-8"))
+        raw = meta.get("patterns_library")
+        if raw:
+            p = _expand(str(raw), env)
+            if not p.is_absolute():
+                p = (cwd / p).resolve()
+            if p.is_dir():
+                return p
+            tried.append(f"SERIES.md patterns_library {raw}: not a directory")
+        else:
+            tried.append("SERIES.md: no patterns_library key")
+    else:
+        tried.append(f"SERIES.md: none in {cwd}")
+    if _is_library(cwd):
+        return cwd
+    tried.append(f"cwd {cwd}: has no cards/ and INDEX.md")
+    raise LibraryNotFound("pattern library not found; looked at:\n  " + "\n  ".join(tried))
+
+
+def _first_turn(card: Card) -> str:
+    turn = card.layers.get("turn", [])
+    return turn[0] if turn else ""
+
+
+def build_index(library: Path) -> str:
+    library = Path(library)
+    problems: list[str] = []
+    seen: dict[str, Path] = {}
+    by_type: dict[str, list[tuple[str, Path, Card]]] = {}
+    for path in sorted((library / "cards").glob("*/*.md")):
+        rel = path.relative_to(library)
+        errs = validate_card(path, library)
+        problems += [f"{rel}: {e}" for e in errs]
+        card = parse_card(path)
+        if card.id in seen:
+            problems.append(f"duplicate id {card.id}: {seen[card.id]} and {rel}")
+        else:
+            seen[card.id] = rel
+        by_type.setdefault(card.type or path.parent.name, []).append((card.id, rel, card))
+    if problems:
+        raise IndexBuildError("cannot build INDEX.md:\n  " + "\n  ".join(problems))
+    lines = ["# Pattern cards", ""]
+    if not by_type:
+        lines.append("(no cards yet)")
+    for ctype in sorted(by_type):
+        lines += [f"## {ctype}", ""]
+        for cid, rel, card in sorted(by_type[ctype], key=lambda x: x[0]):
+            lines.append(f"- [{cid}]({rel.as_posix()}) — {card.status} — {_first_turn(card)}")
+        lines.append("")
+    return "\n".join(lines).rstrip() + "\n"

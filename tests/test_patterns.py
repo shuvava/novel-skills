@@ -7,10 +7,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from patterns import hard_rules, parse_card, validate_card  # noqa: E402
+from patterns import (  # noqa: E402
+    LibraryNotFound,
+    build_index,
+    hard_rules,
+    parse_card,
+    resolve_library,
+    validate_card,
+)
 
 LIB = ROOT / "tests/fixtures/library"
 VALID = LIB / "cards/romance/touch-not-taken-back.md"
+SERIES_DIR = ROOT / "tests/fixtures/series"
 
 
 class TempLibrary(unittest.TestCase):
@@ -86,6 +94,47 @@ class ValidateCardTest(TempLibrary):
             hard_rules(parse_card(VALID)),
             ["не называть влюблённость словами", "не закрывать момент шуткой рассказчика", "без мата"],
         )
+
+
+class ResolveLibraryTest(TempLibrary):
+    def test_resolve_arg_wins(self):
+        self.assertEqual(resolve_library(str(LIB), SERIES_DIR, {"NOVEL_PATTERNS": "/x"}), LIB)
+
+    def test_resolve_env(self):
+        self.assertEqual(resolve_library(None, self.tmp, {"NOVEL_PATTERNS": str(LIB)}), LIB)
+
+    def test_resolve_series_md(self):
+        self.assertEqual(resolve_library(None, SERIES_DIR, {}), LIB.resolve())
+
+    def test_resolve_cwd_is_library(self):
+        self.assertEqual(resolve_library(None, LIB, {}), LIB)
+
+    def test_resolve_expands_tilde(self):
+        target = self.tmp / "lib with space"
+        target.mkdir()
+        self.assertEqual(resolve_library("~/lib with space", self.tmp, {"HOME": str(self.tmp)}), target)
+
+    def test_resolve_error_lists_sources(self):
+        empty = self.tmp / "empty"
+        empty.mkdir()
+        with self.assertRaises(LibraryNotFound) as e:
+            resolve_library(None, empty, {})
+        for s in ("--library", "NOVEL_PATTERNS", "SERIES.md", "cwd"):
+            self.assertIn(s, str(e.exception))
+
+
+class BuildIndexTest(TempLibrary):
+    def test_index_lists_cards(self):
+        self.assertIn(
+            "- [romance/touch-not-taken-back](cards/romance/touch-not-taken-back.md) — approved — ",
+            build_index(LIB),
+        )
+
+    def test_duplicate_id(self):
+        shutil.copy(self.card, self.lib / "cards/romance/copy.md")
+        with self.assertRaises(ValueError) as e:
+            build_index(self.lib)
+        self.assertIn("duplicate id romance/touch-not-taken-back", str(e.exception))
 
 
 if __name__ == "__main__":
