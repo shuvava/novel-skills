@@ -53,9 +53,10 @@ Do these in order. Each step's output is the next step's input.
      `6. Sound` as a `HARD:` line describing its shape — never as an allowance like "допустим".
    - 2–4 anchors, each at most 25 words.
 3. **Validate** — `python3 <scripts>/patterns.py validate drafts/<type>-<slug>.md`. Fix and re-run
-   until it prints `OK <id>`, then `git mv`/move it to `cards/<type>/<slug>.md` and validate again.
-   - If it prints `EXISTS approved <id>`: an approved card already has that id. Leave the draft in
-     `drafts/`, touch nothing in `cards/`, and ask the author one question — overwrite it, save under
+   until it prints `OK <id>`, then move it to `cards/<type>/<slug>.md` and validate again.
+   Quotes in Moves and Anchors are capped at 25 words each by the validator.
+   - If it prints `EXISTS <status> <id>`: a card (approved or draft) already has that id. Leave the
+     draft in `drafts/`, touch nothing in `cards/`, and ask the author one question — overwrite it, save under
      a new slug, or merge the new sample into the existing card (add it to `source:`) — and follow
      the answer.
 4. **Show the card** to the author in their language: the full card, then one question — what is

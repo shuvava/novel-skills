@@ -13,6 +13,7 @@ from patterns import (  # noqa: E402
     LibraryNotFound,
     build_index,
     hard_rules,
+    normalise_words,
     parse_card,
     resolve_library,
     shared_runs,
@@ -84,6 +85,11 @@ class ValidateCardTest(TempLibrary):
         p = self.edit("- у неё свой ход: «и не встала»", "- у неё свой ход, без цитаты")
         self.assertIn("move 2 has no quoted evidence", validate_card(p))
 
+    def test_move_quote_too_long(self):
+        long_quote = " ".join(["слово"] * 26)
+        p = self.edit("- у неё свой ход: «и не встала»", "- у неё свой ход: «" + long_quote + "»")
+        self.assertIn("move 2 quote has 26 words (max 25)", validate_card(p))
+
     def test_empty_never(self):
         p = self.edit("- не называть влюблённость словами\n- не закрывать момент шуткой рассказчика\n", "")
         self.assertIn("layer 5. Never is empty", validate_card(p))
@@ -116,6 +122,15 @@ class ResolveLibraryTest(TempLibrary):
         target = self.tmp / "lib with space"
         target.mkdir()
         self.assertEqual(resolve_library("~/lib with space", self.tmp, {"HOME": str(self.tmp)}), target)
+
+    def test_resolve_bad_arg_fails_even_with_env(self):
+        with self.assertRaises(LibraryNotFound) as e:
+            resolve_library(str(self.tmp / "typo"), SERIES_DIR, {"NOVEL_PATTERNS": str(LIB)})
+        self.assertIn("--library", str(e.exception))
+
+    def test_resolve_missing_env_fails(self):
+        with self.assertRaises(LibraryNotFound):
+            resolve_library(None, SERIES_DIR, {"NOVEL_PATTERNS": str(self.tmp / "typo")})
 
     def test_resolve_error_lists_sources(self):
         empty = self.tmp / "empty"
@@ -161,6 +176,23 @@ class SharedRunsTest(unittest.TestCase):
         b = '"Еще немного" - сказала она и посмотрела на него долго-долго'
         self.assertEqual(len(shared_runs(a, b)), 1)
 
+    def test_soft_hyphen_does_not_hide_copy(self):
+        src = "она смотрела на него так долго что совершенно забыла про остывший чай"
+        self.assertEqual(len(shared_runs(src.replace("совершенно", "совер\u00adшенно"), src)), 1)
+
+    def test_dash_variants_inside_word(self):
+        a = "и кто-то снова постучал в дверь его маленькой комнаты под самой крышей"
+        b = a.replace("кто-то", "кто\u2013то")
+        self.assertEqual(shared_runs(a, b), [shared_runs(a, a)[0]])
+
+    def test_decomposed_yo_and_stress_marks(self):
+        a = "она сидела у окна и ждала ещё немного пока на улице не стемнело"
+        b = a.replace("ещё", "е\u0308ще\u0301")
+        self.assertEqual(len(shared_runs(a, b)), 1)
+
+    def test_short_i_kept(self):
+        self.assertEqual(normalise_words("чай"), ["чай"])
+
     def test_maximal_runs_only(self):
         self.assertEqual(len(shared_runs(TWELVE, TWELVE)), 1)
 
@@ -187,6 +219,14 @@ class CliTest(TempLibrary):
         r = run("validate", draft, "--library", LIB)
         self.assertEqual(r.returncode, 1)
         self.assertIn("EXISTS approved romance/touch-not-taken-back", r.stdout)
+
+    def test_cli_validate_reports_existing_draft(self):
+        self.edit("status: approved", "status: draft")
+        new = self.tmp / "new.md"
+        new.write_text(self.card.read_text())
+        r = run("validate", new, "--library", self.lib)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("EXISTS draft romance/touch-not-taken-back", r.stdout)
 
     def test_cli_index_check_stale(self):
         (self.lib / "INDEX.md").write_text("# hand-edited\n")

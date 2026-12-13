@@ -13,6 +13,7 @@ Run from the project root (CONVENTIONS.md §8).
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -159,8 +160,13 @@ def validate_card(path: Path, library: Path | None = None) -> list[str]:
         if n > MAX_ANCHOR_WORDS:
             errors.append(f"anchor {i} has {n} words (max {MAX_ANCHOR_WORDS})")
     for i, move in enumerate(card.layers.get("moves", []), 1):
-        if not QUOTE_RE.search(move):
+        quotes = QUOTE_RE.findall(move)
+        if not quotes:
             errors.append(f"move {i} has no quoted evidence")
+        for q in quotes:
+            n = len(q[1:-1].split())
+            if n > MAX_ANCHOR_WORDS:
+                errors.append(f"move {i} quote has {n} words (max {MAX_ANCHOR_WORDS})")
 
     if library is not None:
         for sid in card.source:
@@ -196,14 +202,14 @@ def resolve_library(arg: str | None, cwd: Path, env) -> Path:
         p = _expand(arg, env)
         if p.is_dir():
             return p
-        tried.append(f"--library {arg}: not a directory")
+        raise LibraryNotFound(f"--library {arg}: not a directory")
     else:
         tried.append("--library: not given")
     if env.get("NOVEL_PATTERNS"):
         p = _expand(env["NOVEL_PATTERNS"], env)
         if p.is_dir():
             return p
-        tried.append(f"NOVEL_PATTERNS {env['NOVEL_PATTERNS']}: not a directory")
+        raise LibraryNotFound(f"NOVEL_PATTERNS {env['NOVEL_PATTERNS']}: not a directory")
     else:
         tried.append("NOVEL_PATTERNS: not set")
     series = cwd / "SERIES.md"
@@ -260,11 +266,16 @@ def build_index(library: Path) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
-_WORD_RE = re.compile(r"[\w]+(?:-[\w]+)*")
+_WORD_RE = re.compile(r"\w+")
+_ACCENTS = dict.fromkeys([0x0300, 0x0301, 0x0308])  # grave, acute (stress), diaeresis (ё)
+_INVISIBLE = dict.fromkeys(map(ord, "\u00ad\u200b\u200c\u200d\u2060\ufeff"))
 
 
 def normalise_words(text: str) -> list[str]:
-    """Lowercase, ё→е, drop punctuation (keeping intra-word hyphens), split into words."""
+    """Lowercase, ё→е, strip stress marks and invisible characters; every hyphen, dash and punctuation
+    mark is a word break, so `кто-то`, `кто–то` and `кто то` normalise alike."""
+    text = unicodedata.normalize("NFD", text.translate(_INVISIBLE)).translate(_ACCENTS)
+    text = unicodedata.normalize("NFC", text)  # keeps й: only stress marks and ё's dots go
     return _WORD_RE.findall(text.lower().replace("ё", "е"))
 
 
@@ -334,9 +345,7 @@ def main(argv: list[str]) -> int:
         card = parse_card(a.card)
         existing = lib / "cards" / f"{card.id}.md" if card.id else None
         if existing and existing.is_file() and existing.resolve() != a.card.resolve():
-            other = parse_card(existing)
-            if other.status == "approved":
-                errors.append(f"EXISTS approved {card.id}")
+            errors.append(f"EXISTS {parse_card(existing).status} {card.id}")
         if errors:
             print("\n".join(errors))
             return 1

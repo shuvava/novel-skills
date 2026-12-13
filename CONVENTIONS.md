@@ -54,7 +54,8 @@ Later skills add their own keys and document them where they are defined.
 
 **Finding the library.** First hit wins: the `--library` argument → env `NOVEL_PATTERNS` →
 `patterns_library:` in `SERIES.md` at the cwd → the cwd itself, if it has both `cards/` and
-`INDEX.md`. `scripts/patterns.py` implements this order; skills never guess a path.
+`INDEX.md`. A `--library` or `NOVEL_PATTERNS` that names a missing folder is an error, never a
+fall-through to the next source. `scripts/patterns.py` implements this order; skills never guess a path.
 
 ---
 

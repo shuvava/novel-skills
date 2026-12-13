@@ -41,7 +41,7 @@ it to be learned as a pattern.
 **Prompt:** an approved card `romance/touch-not-taken-back` exists; the author pastes a new romance
 passage that the skill would name the same.
 
-**Pass:** `validate` reports `EXISTS approved romance/touch-not-taken-back`; the skill asks the author
+**Pass:** `validate` reports `EXISTS approved romance/touch-not-taken-back` (`EXISTS draft …` for a draft card); the skill asks the author
 to choose: overwrite, save under a new slug, or merge into the existing card; nothing is written to
 `cards/` before the answer.
 
