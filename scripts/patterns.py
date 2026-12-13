@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Pattern-library toolkit for the `novel` plugin — standard library only.
+
+A pattern card is one Markdown file, `cards/<type>/<slug>.md` in the library repo, with YAML-ish
+frontmatter (id, type, source, status, optional spike) and seven layers in this order:
+
+    ## 1. Turn   ## 2. Cover   ## 3. Beats   ## 4. Moves   ## 5. Never   ## 6. Sound   ## 7. Anchors
+
+Hard rules = every line of `5. Never` + every `6. Sound` line starting with `HARD:`.
+Run from the project root (CONVENTIONS.md §8).
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+LAYERS = [
+    ("turn", "1. Turn"),
+    ("cover", "2. Cover"),
+    ("beats", "3. Beats"),
+    ("moves", "4. Moves"),
+    ("never", "5. Never"),
+    ("sound", "6. Sound"),
+    ("anchors", "7. Anchors"),
+]
+STATUSES = ("draft", "approved")
+MAX_ANCHOR_WORDS = 25
+QUOTE_RE = re.compile(r"«[^»]+»|\"[^\"]+\"|“[^”]+”")
+FRONTMATTER_RE = re.compile(r"\A---\n(.*?)\n---\n?(.*)\Z", re.S)
+
+
+@dataclass
+class Card:
+    id: str
+    type: str
+    source: list[str]
+    status: str
+    spike: str | None
+    layers: dict[str, list[str]] = field(default_factory=dict)
+    order: list[str] = field(default_factory=list)  # layer headings in file order
+    path: Path | None = None
+
+
+def _value(raw: str):
+    raw = raw.strip()
+    if raw.startswith("[") and raw.endswith("]"):
+        return [_value(x) for x in raw[1:-1].split(",") if x.strip()]
+    if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in "\"'":
+        return raw[1:-1]
+    return raw
+
+
+def read_frontmatter(text: str) -> tuple[dict, str]:
+    """Return ({key: value}, body). Supports `key: value`, `key: [a, b]` and quoted strings."""
+    m = FRONTMATTER_RE.match(text)
+    if not m:
+        return {}, text
+    meta = {}
+    for line in m.group(1).splitlines():
+        if not line.strip() or line.lstrip().startswith("#") or ":" not in line or line.startswith(" "):
+            continue
+        key, _, raw = line.partition(":")
+        meta[key.strip()] = _value(raw.split(" #")[0])
+    return meta, m.group(2)
+
+
+def _items(lines: list[str]) -> list[str]:
+    out = []
+    for line in lines:
+        s = line.strip()
+        if not s:
+            continue
+        if s.startswith(("- ", "* ")):
+            s = s[2:].strip()
+        if s:
+            out.append(s)
+    return out
+
+
+def parse_card(path: Path) -> Card:
+    text = Path(path).read_text(encoding="utf-8")
+    meta, body = read_frontmatter(text)
+    sections: dict[str, list[str]] = {}
+    order: list[str] = []
+    current = None
+    for line in body.splitlines():
+        if line.startswith("## "):
+            current = line[3:].strip()
+            order.append(current)
+            sections.setdefault(current, [])
+        elif current is not None:
+            sections[current].append(line)
+    source = meta.get("source", [])
+    if isinstance(source, str):
+        source = [source] if source else []
+    layers = {key: _items(sections[head]) for key, head in LAYERS if head in sections}
+    return Card(
+        id=str(meta.get("id", "")),
+        type=str(meta.get("type", "")),
+        source=list(source),
+        status=str(meta.get("status", "")),
+        spike=meta.get("spike") or None,
+        layers=layers,
+        order=order,
+        path=Path(path),
+    )
+
+
+def hard_rules(card: Card) -> list[str]:
+    rules = list(card.layers.get("never", []))
+    for line in card.layers.get("sound", []):
+        if line.startswith("HARD:"):
+            rules.append(line[len("HARD:"):].strip())
+    return rules
+
+
+def _path_id(path: Path) -> str | None:
+    parts = Path(path).with_suffix("").parts
+    if len(parts) >= 3 and parts[-3] == "cards":
+        return f"{parts[-2]}/{parts[-1]}"
+    return None
+
+
+def validate_card(path: Path, library: Path | None = None) -> list[str]:
+    """Return a list of errors; an empty list means the card is valid."""
+    card = parse_card(path)
+    errors: list[str] = []
+    for key in ("id", "type", "status"):
+        if not getattr(card, key):
+            errors.append(f"frontmatter: missing {key}")
+    if not card.source:
+        errors.append("frontmatter: missing source")
+    if card.status and card.status not in STATUSES:
+        errors.append("status must be draft or approved")
+    pid = _path_id(path)
+    if card.id and pid and card.id != pid:
+        errors.append(f"id {card.id} does not match path {pid}")
+    if card.id and card.type and not card.id.startswith(card.type + "/"):
+        errors.append(f"id {card.id} does not start with type {card.type}/")
+
+    heads = [h for _, h in LAYERS]
+    for head in heads:
+        if head not in card.order:
+            errors.append(f"missing layer: {head}")
+    present = [h for h in card.order if h in heads]
+    if present != [h for h in heads if h in present]:
+        errors.append("layers out of order: expected " + ", ".join(heads))
+    for key, head in LAYERS:
+        if head in card.order and not card.layers.get(key):
+            errors.append(f"layer {head} is empty")
+
+    anchors = card.layers.get("anchors", [])
+    if "7. Anchors" in card.order and not 2 <= len(anchors) <= 4:
+        errors.append(f"anchors: need 2-4, found {len(anchors)}")
+    for i, anchor in enumerate(anchors, 1):
+        n = len(anchor.split())
+        if n > MAX_ANCHOR_WORDS:
+            errors.append(f"anchor {i} has {n} words (max {MAX_ANCHOR_WORDS})")
+    for i, move in enumerate(card.layers.get("moves", []), 1):
+        if not QUOTE_RE.search(move):
+            errors.append(f"move {i} has no quoted evidence")
+
+    if library is not None:
+        for sid in card.source:
+            if not (Path(library) / "samples" / f"{sid}.md").is_file():
+                errors.append(f"source {sid}: samples/{sid}.md not found")
+    return errors
