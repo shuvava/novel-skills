@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "novel-skills",
+  "description": "Plan and write an original novel series from a one-line idea: interview planning, scene pattern cards trained from examples, localized editions, multi-site serial publishing.",
+  "owner": {
+    "name": "shuvava",
+    "url": "https://github.com/shuvava"
+  },
+  "plugins": [
+    {
+      "name": "novel",
+      "description": "Plan and write an original novel series from a one-line idea: interview planning, scene pattern cards trained from examples, localized editions, multi-site serial publishing.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}
