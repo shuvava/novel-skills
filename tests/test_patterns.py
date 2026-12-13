@@ -1,4 +1,6 @@
+import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -161,6 +163,52 @@ class SharedRunsTest(unittest.TestCase):
 
     def test_maximal_runs_only(self):
         self.assertEqual(len(shared_runs(TWELVE, TWELVE)), 1)
+
+
+SCRIPT = ROOT / "scripts/patterns.py"
+
+
+def run(*args, cwd=None):
+    env = {k: v for k, v in os.environ.items() if k != "NOVEL_PATTERNS"}
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), *map(str, args)],
+        cwd=cwd or ROOT, capture_output=True, text=True, env=env,
+    )
+
+
+class CliTest(TempLibrary):
+    def test_cli_validate_ok(self):
+        r = run("validate", VALID, "--library", LIB)
+        self.assertEqual((r.returncode, r.stdout.strip()), (0, "OK romance/touch-not-taken-back"))
+
+    def test_cli_validate_reports_existing_approved(self):
+        draft = self.tmp / "draft.md"
+        draft.write_text(VALID.read_text().replace("status: approved", "status: draft"))
+        r = run("validate", draft, "--library", LIB)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("EXISTS approved romance/touch-not-taken-back", r.stdout)
+
+    def test_cli_index_check_stale(self):
+        (self.lib / "INDEX.md").write_text("# hand-edited\n")
+        self.assertEqual(run("index", "--check", "--library", self.lib).returncode, 1)
+
+    def test_cli_index_writes(self):
+        run("index", "--library", self.lib)
+        self.assertEqual((self.lib / "INDEX.md").read_text(), build_index(self.lib))
+
+    def test_cli_overlap(self):
+        copied = self.tmp / "scene.md"
+        copied.write_text("Утром. Мы сидели на бордюре, велосипед лежал кверху колёсами, и ни один из нас.\n")
+        r = run("overlap", copied, "--sample", "sample-test-01", "--library", LIB)
+        self.assertEqual(r.returncode, 1)
+        self.assertTrue(r.stdout.strip())
+
+    def test_cli_no_library(self):
+        empty = self.tmp / "empty"
+        empty.mkdir()
+        r = run("index", cwd=empty)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("NOVEL_PATTERNS", r.stderr)
 
 
 if __name__ == "__main__":

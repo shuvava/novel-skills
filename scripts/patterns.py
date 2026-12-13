@@ -292,3 +292,90 @@ def shared_runs(text: str, source: str, min_words: int = 8) -> list[str]:
         runs.append(" ".join(a[i:i + best]))
         i += best
     return runs
+
+
+def _strip_frontmatter(text: str) -> str:
+    return read_frontmatter(text)[1]
+
+
+def main(argv: list[str]) -> int:
+    import argparse
+    import os
+    import sys
+
+    ap = argparse.ArgumentParser(prog="patterns.py", description=__doc__.split("\n")[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("validate", help="check a card; report an approved card with the same id")
+    p.add_argument("card", type=Path)
+    p = sub.add_parser("index", help="write INDEX.md, or --check that it is current")
+    p.add_argument("--check", action="store_true")
+    p = sub.add_parser("overlap", help="print runs of N+ words shared with a sample")
+    p.add_argument("text", type=Path)
+    p.add_argument("--sample", required=True)
+    p.add_argument("--min-words", type=int, default=8)
+    p = sub.add_parser("hard", help="print a card's hard rules")
+    p.add_argument("card", type=Path)
+    for name in ("validate", "index", "overlap", "hard"):
+        sub.choices[name].add_argument("--library")
+    a = ap.parse_args(argv)
+
+    if a.cmd == "hard":
+        for rule in hard_rules(parse_card(a.card)):
+            print(rule)
+        return 0
+    try:
+        lib = resolve_library(a.library, Path.cwd(), os.environ)
+    except LibraryNotFound as e:
+        print(e, file=sys.stderr)
+        return 2
+
+    if a.cmd == "validate":
+        errors = validate_card(a.card, lib)
+        card = parse_card(a.card)
+        existing = lib / "cards" / f"{card.id}.md" if card.id else None
+        if existing and existing.is_file() and existing.resolve() != a.card.resolve():
+            other = parse_card(existing)
+            if other.status == "approved":
+                errors.append(f"EXISTS approved {card.id}")
+        if errors:
+            print("\n".join(errors))
+            return 1
+        print(f"OK {card.id}")
+        return 0
+
+    if a.cmd == "index":
+        try:
+            text = build_index(lib)
+        except IndexBuildError as e:
+            print(e, file=sys.stderr)
+            return 1
+        index = lib / "INDEX.md"
+        if a.check:
+            current = index.read_text(encoding="utf-8") if index.is_file() else ""
+            if current != text:
+                print("INDEX.md is stale; run: patterns.py index")
+                return 1
+            print("INDEX.md is current")
+            return 0
+        index.write_text(text, encoding="utf-8")
+        print(f"wrote {index}")
+        return 0
+
+    sample = lib / "samples" / f"{a.sample}.md"
+    if not sample.is_file():
+        print(f"sample not found: {sample}", file=sys.stderr)
+        return 2
+    runs = shared_runs(
+        _strip_frontmatter(a.text.read_text(encoding="utf-8")),
+        _strip_frontmatter(sample.read_text(encoding="utf-8")),
+        a.min_words,
+    )
+    for run_ in runs:
+        print(run_)
+    return 1 if runs else 0
+
+
+if __name__ == "__main__":
+    import sys
+
+    sys.exit(main(sys.argv[1:]))
