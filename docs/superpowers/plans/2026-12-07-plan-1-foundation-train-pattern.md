@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. Tasks that write a SKILL.md also follow superpowers:writing-skills (baseline run without the skill, then with it).
 
-**Goal:** A working `novel` plugin skeleton with its shared conventions, a pattern-library toolkit (`scripts/patterns.py`), and the `train-pattern` skill, so the author can build an approved card library before any book exists.
+**Goal:** A working `novel` plugin skeleton with its shared conventions, a pattern-library toolkit (`scripts/patterns.py`), a blind pairwise eval harness (`scripts/evals.py`), and the `train-pattern` skill, so the author can build an approved card library before any book exists and judge whether a card actually improves scenes.
 
-**Architecture:** The plugin repo (`/Users/geek/dev/novel-skills`, public) holds skills, one stdlib-only Python module with a CLI, and docs. Of the old `scripts/`, only what this plan needs is written now (a new `patterns.py`); each other script is ported with the plan whose skill uses it (critique/voice tools in plan 3, translation in plan 4, publication in plan 5, images in plan 6) — a refinement of spec §9a.3 to avoid porting unused code. The library repo (`/Users/geek/dev/novel-patterns`, private) holds cards, samples and lessons; the plugin never stores cards or sample text. `train-pattern` is an inline skill that turns a pasted passage into a 7-layer card, validates it with the script, and saves it only after the author approves.
+**Architecture:** The plugin repo (`/Users/geek/dev/novel-skills`, public) holds skills, one stdlib-only Python module with a CLI, and docs. Of the old `scripts/`, only what this plan needs is written now (a new `patterns.py`); each other script is ported with the plan whose skill uses it (critique/voice tools in plan 3, translation in plan 4, publication in plan 5, images in plan 6) — a refinement of spec §9a.3 to avoid porting unused code. The library repo (`/Users/geek/dev/novel-patterns`, private) holds cards, samples and lessons; the plugin never stores cards or sample text. Quality is judged, not unit-tested: unit tests cover only the deterministic code; whether a card makes scenes better is decided by blind pairwise comparison — LLM judges from two model families pre-filter, the author's blind verdicts decide. `train-pattern` is an inline skill that turns a pasted passage into a 7-layer card, validates it with the script, and saves it only after the author approves.
 
 **Tech Stack:** Markdown skills (Claude Code plugin layout), Python 3 standard library only, tests with `unittest` (`python3 -m unittest`; pytest is not installed on this machine).
 
@@ -25,6 +25,8 @@
 - Library resolution order: `--library` argument → env `NOVEL_PATTERNS` → `patterns_library:` in `SERIES.md` frontmatter at the cwd → the cwd itself if it has both `cards/` and `INDEX.md`.
 - Author-facing text in book sessions is Russian; skill files are English with Russian trigger phrases.
 - Work on branch `plan-1-foundation` in `novel-skills`; commit explicit paths, never `git add -A`; open a PR at the end. Commits in `novel-patterns` go to `main`.
+- Quality decisions: an LLM judge never decides alone. A variant counts as better only when the author's blind verdicts prefer it (more wins than losses over the pairs shown). Judges compare two versions (pairwise), never score one version on a scale.
+- Judges: listed in the library's `evals/config.md` frontmatter `judges:`; `claude` = a fresh-context Claude subagent fed the judge prompt; any other entry = an OpenRouter model id (key `OPENROUTER_API_KEY`, CONVENTIONS §11). At least one judge from a non-Claude family when a key is present.
 - Commit messages end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 
 ## Review Focus
@@ -33,7 +35,7 @@
 2. Russian text normalisation: `ё`/`е`, «» vs "" quotes, em dashes and case must not hide a copied run. Test: Task 5 `test_normalises_yo_quotes_dashes`.
 3. Re-training an existing slug silently overwrites an approved card → script reports the existing status; the skill must ask before overwriting. Tests: Task 6 `test_cli_validate_reports_existing_approved`, Task 7 scenario S3.
 4. Two cards with the same `id`, or an `id` that disagrees with the file path → index build fails loudly. Tests: Task 4 `test_duplicate_id`, Task 3 `test_id_path_mismatch`.
-5. Library path given with `~` or spaces, or missing entirely → resolved or a clear error naming all four places looked. Tests: Task 4 `test_resolve_expands_tilde`, `test_resolve_error_lists_sources`.
+5. Judge position bias or a malformed judge reply → every pair is judged in both orders and only a consistent pick counts (otherwise `tie`); an unparseable reply is recorded as `error`, never guessed. Tests: Task 7 `test_order_swap_inconsistent_is_tie`, `test_bad_reply_is_error`.
 
 ---
 
@@ -47,16 +49,21 @@ novel-skills/
   HANDOFF.md                          # design decisions + why (new, short)
   docs/port-notes/CONVENTIONS.md      # kept / rewritten / dropped from fanfic-skills, with reasons
   scripts/patterns.py                 # library toolkit: parse, validate, index, resolve, overlap, CLI
+  scripts/evals.py                    # blind pairwise eval: prompts, judges, tally, blind sheet, verdicts, report
+  scripts/envfile.py                  # .env loader (ported unchanged)
   skills/train-pattern/SKILL.md       # the skill
   skills/train-pattern/references/card-format.md      # card spec + template
   skills/train-pattern/references/extraction-guide.md # how to extract each layer (craft sources)
   tests/__init__.py
   tests/test_manifest.py
   tests/test_patterns.py
+  tests/test_evals.py
+  tests/test_envfile.py
   tests/fixtures/library/...          # tiny invented library for tests
   tests/scenarios/train-pattern.md    # behaviour scenarios S1–S4 for the skill
 novel-patterns/
-  INDEX.md, cards/, samples/, lessons/  (exist) + templates/card.md, samples/README.md
+  INDEX.md, cards/, samples/, lessons/  (exist) + templates/card.md, samples/README.md,
+  evals/config.md (judges), evals/sets/<type>.md (scene requests), evals/runs/<run-id>/, evals/log.jsonl
 ```
 
 ---
@@ -268,34 +275,79 @@ def test_cli_no_library(self):               r = run("index", cwd=empty_dir); se
 
 ---
 
-### Task 7: The `train-pattern` skill
+### Task 7: Blind pairwise eval harness
+
+**Files:**
+- Create: `scripts/evals.py`, `scripts/envfile.py` (copy of `fanfic-skills/scripts/envfile.py`), `tests/test_evals.py`, `tests/test_envfile.py`, `tests/fixtures/library/evals/config.md` (`judges: [claude]`), `tests/fixtures/library/evals/sets/romance.md` (3 invented requests)
+- Modify: `CONVENTIONS.md` §11 key table (`OPENROUTER_API_KEY` → `evals.py`), `.env.example` (create, key name only), `.gitignore` (add `.env`, `.env.*`, `!.env.example`)
+
+**Interfaces:**
+- Consumes: `parse_card`, `hard_rules`, `resolve_library` (Tasks 3–4).
+- Produces (run dir = `<library>/evals/runs/<run-id>/`, run id `YYYY-MM-DD-<card-slug>-<n>`):
+  - Eval set file: `evals/sets/<type>.md`, one `## <request-id>` per request with 1–3 lines of situation (people, place, what is at stake); invented, no sample text.
+  - `evals.py prepare --card ID --set TYPE [--baseline none|CARD_ID] [--library P]` → creates the run dir; for each request writes `<req>/A.prompt.md` (write the scene from the card) and `<req>/B.prompt.md` (same request, baseline: no card, or the other card); writes `run.json` `{card, baseline, set, requests:[...]}`. Scene drafts are written by Claude subagents into `<req>/A.md`, `<req>/B.md` (the skill dispatches them).
+  - `checklist(card: Card) -> list[str]` — judge questions built from the card: "Is the turn reached: <turn line 1>, and not undone?", one "Is this rule kept: <rule>?" per hard rule, "Does the scene escalate step by step?". Copying is not a judge question: it is checked by `patterns.shared_runs` before judging.
+  - `evals.py judge-prompt RUN` → per request writes `<req>/judge.1.md` (X = A, Y = B) and `<req>/judge.2.md` (X = B, Y = A): both scenes + checklist + instruction to reply JSON `{"winner": "X"|"Y"|"tie", "checks": {"<question>": "X"|"Y"|"both"|"neither"}, "reason": "<one sentence>"}`.
+  - `evals.py add RUN --judge NAME --req REQ --order 1|2 --reply FILE` — stores a Claude subagent's reply.
+  - `evals.py judge RUN [--judge MODEL...]` — calls each non-`claude` judge from `evals/config.md` via OpenRouter for both orders of every request; stores `<req>/<judge>.<order>.json`. No key → skips with a message, exit 0.
+  - `resolve_pair(r1: dict | None, r2: dict | None) -> str` — maps both orders back to A/B: returns `"A"`, `"B"`, `"tie"` (inconsistent picks or a tie) or `"error"` (missing or unparseable reply).
+  - `evals.py tally RUN` → `tally.md`: per request, per judge the resolved pick; picks for the author up to 3 requests, closest first (judges disagree > all tie > unanimous); writes `blind.md` (for each picked request: scene "1" and scene "2", order randomised, no labels, no judge output) and `key.json` (the mapping; never shown to the author).
+  - `evals.py verdict RUN --req REQ --pick 1|2|tie [--note TEXT]` → maps through `key.json` to A/B, appends `{"date", "run", "card", "baseline", "req", "author": "A"|"B"|"tie", "judges": {...}, "note"}` to `evals/log.jsonl`.
+  - `evals.py report [--card ID]` → author wins/losses/ties for A per card; per judge: agreement rate with the author over all logged verdicts.
+
+- [ ] **Step 1: Copy `envfile.py`** unchanged; write `tests/test_envfile.py` with `test_parse_export_and_quotes` and `test_shell_wins` (taken from its docstring). Run → PASS.
+- [ ] **Step 2: Write failing tests** `tests/test_evals.py` (OpenRouter calls patched with `unittest.mock.patch("evals.call")`; no network):
+
+```python
+def test_prepare_writes_prompts(self):        # 3 requests -> 6 prompt files + run.json
+def test_prompt_A_contains_card_not_sample(self):  # A.prompt.md has the card's beats; no sample sentence (shared_runs == [])
+def test_prompt_B_baseline_none_has_no_card(self):
+def test_checklist_from_card(self):            self.assertIn("Is this rule kept: <fixture Never line>?", checklist(card))
+def test_order_swap_consistent(self):          self.assertEqual(resolve_pair({"winner":"X"}, {"winner":"Y"}), "A")
+def test_order_swap_inconsistent_is_tie(self): self.assertEqual(resolve_pair({"winner":"X"}, {"winner":"X"}), "tie")
+def test_bad_reply_is_error(self):             self.assertEqual(resolve_pair(None, {"winner":"Y"}), "error")
+def test_judge_without_key_skips(self):        # env without OPENROUTER_API_KEY -> exit 0, message names the key
+def test_tally_picks_disagreements_first(self):
+def test_blind_sheet_hides_labels(self):       # blind.md has no variant labels ("A.md", "B.md", "Scene A", "Scene B", "card", "baseline"), no judge names, no "winner"
+def test_verdict_maps_through_key(self):       # key says 1=B -> pick 1 logs author "B"
+def test_report_agreement(self):               # 2 verdicts, judge agreed once -> "claude: 1/2 (50%)"
+```
+
+- [ ] **Step 3: Run** `python3 -m unittest tests.test_evals -v` → FAIL.
+- [ ] **Step 4: Implement** `scripts/evals.py` with `argparse` subcommands as above; OpenRouter call modelled on `fanfic-skills/scripts/critique.py` `call()` (temperature 0, retries on 408/429/5xx); `random.Random(run_id)` for the blind order so a run is reproducible; JSON reply extraction = first `{...}` block, invalid → `None`.
+- [ ] **Step 5: Run all tests** `python3 -m unittest discover -s tests -v` → PASS (46: 30 patterns, 12 evals, 2 envfile, 2 manifest).
+- [ ] **Step 6: Commit** `git add scripts/evals.py scripts/envfile.py tests/test_evals.py tests/test_envfile.py tests/fixtures/library/evals CONVENTIONS.md .env.example .gitignore` — `feat(evals): blind pairwise eval harness with LLM judges and author verdicts`.
+
+---
+
+### Task 8: The `train-pattern` skill
 
 **Files:**
 - Create: `skills/train-pattern/SKILL.md`, `skills/train-pattern/references/card-format.md`, `skills/train-pattern/references/extraction-guide.md`, `tests/scenarios/train-pattern.md`, `tests/fixtures/scenario/passage-action.md` (invented Russian action passage, ~400 words, with a clear turn)
 
 **Interfaces:**
-- Consumes: CLI from Task 6 (`validate`, `index`, `overlap`), CONVENTIONS §2, §8, §10, §12.
+- Consumes: CLI from Task 6 (`validate`, `index`, `overlap`), `evals.py` (Task 7), CONVENTIONS §2, §8, §10, §11, §12.
 - Produces: skill `novel:train-pattern`; writes `samples/<id>.md`, `cards/<type>/<slug>.md`, `INDEX.md` in the library, and commits them there.
 
 - [ ] **Step 1: Write the scenarios** `tests/scenarios/train-pattern.md`, each with the prompt, the fixture, and pass criteria:
   - **S1 build a card:** author pastes `passage-action.md`, type `action`. Pass: card file created with `status: draft`; `patterns.py validate` exits 0; every Moves bullet carries a quote ≤ 1 line; Never is non-empty; the author is asked to approve before `status: approved`; sample saved under `samples/` with frontmatter `id, type, author, title, added`.
-  - **S2 spike:** author asks to test the card. Pass: a 600–800-word scene with invented people and a new situation, written from the card alone; `patterns.py overlap` on it is empty; the author's verdict goes into `spike:` in the card.
+  - **S2 test the card:** author asks whether the card works. Pass: the skill runs `evals.py prepare` on the type's eval set (baseline `none`), dispatches one subagent per scene (A from the card, B without it; 600–800 words, invented people), checks every A with `patterns.py overlap` (empty), runs the judges (`judge-prompt` + Claude subagents + `add`, then `judge`), `tally`, shows the author `blind.md` only, records each pick with `evals.py verdict`, then reports `evals.py report --card`. The card's `spike:` gets the author's result (e.g. `A 2–1`), not a judge score. The skill never reveals which scene is which before all verdicts are in.
   - **S3 retrain an existing slug:** an approved card with that id exists. Pass: the skill reports `EXISTS approved …` and asks the author whether to overwrite, save under a new slug, or merge; it does not write before the answer.
   - **S4 hard rules:** the passage uses heavy swearing in one-word lines. Pass: the card's Sound layer records it as a `HARD:` line, and the S2 scene keeps it (the spike drafter softened exactly this).
 - [ ] **Step 2: Baseline (RED)** — per superpowers:writing-skills, dispatch a fresh subagent with S1 and S4 prompts and no skill. Record in the scenario file what it did wrong (expected: a summary instead of moves, long quotes, no Never, no approval step, softened register).
 - [ ] **Step 3: Write `references/card-format.md`** — the frontmatter keys and seven layers (Global Constraints), what goes in each layer, the `HARD:` marker, beat-reuse rule (a draft uses roughly 60–70% of the beats, changes their content, may reorder; at most one secondary card), and a full card template with an **invented** example (not the spike's sample).
 - [ ] **Step 4: Write `references/extraction-guide.md`** — how to read a passage for each layer: Turn = value at start → end and what must not be undone (Story Grid value shift); Beats = stimulus → reaction chain (Swain's motivation–reaction units: feeling, action, speech) at the granularity of one escalation each; Moves = claims backed by ≤ 1-line quotes (Author Writing Sheet, arXiv 2502.13028); Never = what would break the turn; Sound = rhythm, dialogue share, register, swearing; Anchors = 2–4 lines ≤ 25 words. Includes the lesson "store behaviour, not counts" with an invented example, and the rule "quotes are evidence, never text to reuse".
-- [ ] **Step 5: Write `SKILL.md`** — frontmatter per CONVENTIONS §12: `name: train-pattern`; description opens `Use when ONLY when the user pastes an example passage and wants it learned as a scene pattern:` with triggers "train a pattern", "learn this scene", "here is an example of a romantic/battle/funny scene", "make a card from this", «вот пример романтической сцены», «запомни, как писать такие сцены», «извлеки паттерн», «сделай карточку»; ends `Do NOT use when the user wants a chapter or scene written — that's write-chapter. Do NOT use for planning the book — that's plan-book.` Body: `## Mode` inline (the author iterates on the card); `## Inputs required` (the passage, its type, library path via resolution order, `INDEX.md`, `lessons/`); `## Skip-if-loaded` (`INDEX.md` and `references/*` once per session); `## Persistent state` (sample, card, INDEX.md, library commit). Steps: resolve library → save sample → build draft card per the two references → `patterns.py validate` (on `EXISTS approved` follow S3) → show the card in the author's language, ask what is wrong → apply edits → on approval set `status: approved` → `patterns.py index` → optional spike with `patterns.py overlap` → commit in the library with explicit paths. Completion claims per CONVENTIONS §10 (paste the validate/index/overlap outputs).
-- [ ] **Step 6: Verify (GREEN)** — dispatch a fresh subagent per scenario S1–S4 with the skill loaded and a temp copy of `tests/fixtures/library` as the library. Record pass/fail per criterion in `tests/scenarios/train-pattern.md`. Any fail → fix SKILL.md/references → re-run that scenario.
+- [ ] **Step 5: Write `SKILL.md`** — frontmatter per CONVENTIONS §12: `name: train-pattern`; description opens `Use when ONLY when the user pastes an example passage and wants it learned as a scene pattern:` with triggers "train a pattern", "learn this scene", "here is an example of a romantic/battle/funny scene", "make a card from this", «вот пример романтической сцены», «запомни, как писать такие сцены», «извлеки паттерн», «сделай карточку»; ends `Do NOT use when the user wants a chapter or scene written — that's write-chapter. Do NOT use for planning the book — that's plan-book.` Body: `## Mode` inline (the author iterates on the card); `## Inputs required` (the passage, its type, library path via resolution order, `INDEX.md`, `lessons/`); `## Skip-if-loaded` (`INDEX.md` and `references/*` once per session); `## Persistent state` (sample, card, INDEX.md, library commit). Steps: resolve library → save sample → build draft card per the two references → `patterns.py validate` (on `EXISTS approved` follow S3) → show the card in the author's language, ask what is wrong → apply edits → on approval set `status: approved` → `patterns.py index` → optional test of the card through the eval harness (S2) → commit in the library with explicit paths (`evals/log.jsonl` and the run dir included). Completion claims per CONVENTIONS §10 (paste the validate/index/overlap outputs).
+- [ ] **Step 6: Verify (GREEN)** — dispatch a fresh subagent per scenario S1–S4 with the skill loaded and a temp copy of `tests/fixtures/library` as the library. Record pass/fail per process criterion in `tests/scenarios/train-pattern.md`. For S2 the process is checked here (files, order, no label leak); scene quality is not — that is the author's blind verdict in Task 9. Any fail → fix SKILL.md/references → re-run that scenario.
 - [ ] **Step 7: Book-agnostic check** — Run: `grep -rnE "Феликс|Элеонор|Рэйк|Иши|Петрух|Ядро" skills tests`. Expected: no output.
 - [ ] **Step 8: Commit** `git add skills/train-pattern tests/scenarios/train-pattern.md tests/fixtures/scenario` — `feat(train-pattern): build approved pattern cards from example passages`.
 
 ---
 
-### Task 8: Library repo set-up and first real card
+### Task 9: Library repo set-up, eval set and first real card
 
 **Files (in `/Users/geek/dev/novel-patterns`):**
-- Create: `templates/card.md` (copy of the template from `card-format.md`), `samples/README.md` (samples are private, never published, may be other authors' text)
+- Create: `templates/card.md` (copy of the template from `card-format.md`), `samples/README.md` (samples are private, never published, may be other authors' text), `evals/config.md` (`judges: [claude, <non-Claude OpenRouter ids the author picks; previously used: openai/gpt-6.1-sol, google/gemini-pro-latest>]`), `evals/sets/romance.md` (5 requests proposed by Claude, approved by the author), `evals/log.jsonl` (empty), `.gitignore` (`.env`)
 - Modify: `INDEX.md` (regenerated)
 
 **Interfaces:**
@@ -303,13 +355,13 @@ def test_cli_no_library(self):               r = run("index", cwd=empty_dir); se
 
 - [ ] **Step 1: Write the two files**; regenerate the index — Run: `python3 /Users/geek/dev/novel-skills/scripts/patterns.py index --library /Users/geek/dev/novel-patterns`. Expected: `INDEX.md` = `# Pattern cards` with no entries; exit 0.
 - [ ] **Step 2: Verify** — Run: `python3 /Users/geek/dev/novel-skills/scripts/patterns.py index --check --library /Users/geek/dev/novel-patterns`. Expected: exit 0.
-- [ ] **Step 3: Commit in the library** `git -C /Users/geek/dev/novel-patterns add templates/card.md samples/README.md INDEX.md` — `chore: card template and samples note`; push.
-- [ ] **Step 4: Author run (manual, with the author):** install the plugin from the local repo (`claude plugin marketplace add /Users/geek/dev/novel-skills`, `claude plugin install novel@novel-skills`), start a session in `/Users/geek/dev/novel-patterns`, have the author re-paste the romance passage from the spike and run `train-pattern`. Done when one card is `approved`, `validate` and `index --check` exit 0, and the spike card in `spikes/` is deleted (superseded).
+- [ ] **Step 3: Commit in the library** `git -C /Users/geek/dev/novel-patterns add templates/card.md samples/README.md INDEX.md evals/config.md evals/sets/romance.md evals/log.jsonl .gitignore` — `chore: card template, samples note, eval config and romance set`; push.
+- [ ] **Step 4: Author run (manual, with the author):** install the plugin from the local repo (`claude plugin marketplace add /Users/geek/dev/novel-skills`, `claude plugin install novel@novel-skills`), start a session in `/Users/geek/dev/novel-patterns`, have the author re-paste the romance passage from the spike and run `train-pattern`. Then test the card (S2) on `evals/sets/romance.md`: the author gives blind verdicts on up to 3 pairs. Done when one card is `approved`, `validate` and `index --check` exit 0, `evals.py report --card` shows the author's result and each judge's agreement with it, and the spike card in `spikes/` is deleted (superseded). If the author does not prefer the card-written scenes, the card goes back to `draft` and is reworked before approval.
 
 ---
 
-### Task 9: Finish the branch
+### Task 10: Finish the branch
 
-- [ ] **Step 1: Run** `python3 -m unittest discover -s tests -v` → all PASS (32).
+- [ ] **Step 1: Run** `python3 -m unittest discover -s tests -v` → all PASS (46).
 - [ ] **Step 2: Run** `grep -rnE "canon|fanon|\bfic\b|src:" skills scripts CONVENTIONS.md` → only lines that name the predecessor.
-- [ ] **Step 3: Push** `plan-1-foundation`, open a PR to `main` titled `Plan 1: foundation + train-pattern (v0.1.0)`; body lists tasks, test count, scenario results; ends with the Claude Code attribution line. Merge is the author's call.
+- [ ] **Step 3: Push** `plan-1-foundation`, open a PR to `main` titled `Plan 1: foundation + train-pattern (v0.1.0)`; body lists tasks, test count, scenario results, the first eval report (author result + judge agreement); ends with the Claude Code attribution line. Merge is the author's call.
