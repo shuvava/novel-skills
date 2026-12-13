@@ -258,3 +258,37 @@ def build_index(library: Path) -> str:
             lines.append(f"- [{cid}]({rel.as_posix()}) — {card.status} — {_first_turn(card)}")
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"
+
+
+_WORD_RE = re.compile(r"[\w]+(?:-[\w]+)*")
+
+
+def normalise_words(text: str) -> list[str]:
+    """Lowercase, ё→е, drop punctuation (keeping intra-word hyphens), split into words."""
+    return _WORD_RE.findall(text.lower().replace("ё", "е"))
+
+
+def shared_runs(text: str, source: str, min_words: int = 8) -> list[str]:
+    """Maximal runs of ≥ min_words consecutive normalised words found in both texts, in text order."""
+    a, b = normalise_words(text), normalise_words(source)
+    if len(a) < min_words or len(b) < min_words:
+        return []
+    grams: dict[tuple[str, ...], list[int]] = {}
+    for j in range(len(b) - min_words + 1):
+        grams.setdefault(tuple(b[j:j + min_words]), []).append(j)
+    runs: list[str] = []
+    i = 0
+    while i <= len(a) - min_words:
+        starts = grams.get(tuple(a[i:i + min_words]))
+        if not starts:
+            i += 1
+            continue
+        best = 0
+        for j in starts:
+            n = min_words
+            while i + n < len(a) and j + n < len(b) and a[i + n] == b[j + n]:
+                n += 1
+            best = max(best, n)
+        runs.append(" ".join(a[i:i + best]))
+        i += best
+    return runs

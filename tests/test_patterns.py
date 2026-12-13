@@ -13,6 +13,7 @@ from patterns import (  # noqa: E402
     hard_rules,
     parse_card,
     resolve_library,
+    shared_runs,
     validate_card,
 )
 
@@ -135,6 +136,31 @@ class BuildIndexTest(TempLibrary):
         with self.assertRaises(ValueError) as e:
             build_index(self.lib)
         self.assertIn("duplicate id romance/touch-not-taken-back", str(e.exception))
+
+
+NINE = "она смотрела на него так долго что забыла про чай"
+NINE_NORMALISED = "она смотрела на него так долго что забыла про чай"
+SEVEN = "ветер гнал по улице сухие листья мимо"
+TWELVE = "раз два три четыре пять шесть семь восемь девять десять одиннадцать двенадцать"
+
+
+class SharedRunsTest(unittest.TestCase):
+    def test_no_overlap(self):
+        self.assertEqual(shared_runs("один два три", "четыре пять шесть"), [])
+
+    def test_long_run_flagged(self):
+        self.assertEqual(shared_runs("А " + NINE + " конец.", "Начало " + NINE + "."), [NINE_NORMALISED])
+
+    def test_seven_words_ok(self):
+        self.assertEqual(shared_runs("x " + SEVEN + " y", "z " + SEVEN + " w"), [])
+
+    def test_normalises_yo_quotes_dashes(self):
+        a = "«Ещё немного», — сказала она и посмотрела на него долго-долго."
+        b = '"Еще немного" - сказала она и посмотрела на него долго-долго'
+        self.assertEqual(len(shared_runs(a, b)), 1)
+
+    def test_maximal_runs_only(self):
+        self.assertEqual(len(shared_runs(TWELVE, TWELVE)), 1)
 
 
 if __name__ == "__main__":
