@@ -28,7 +28,7 @@ Headings exactly as below, in this order. Every layer has at least one `- ` bull
 | `## 3. Beats` | ordered chain; each beat one small escalation (stimulus → reaction) | Remove a beat — does the next one still follow? |
 | `## 4. Moves` | claims about *how* it is written, each with a quote of at most one line | Is there a «quote» that proves it? |
 | `## 5. Never` | prohibitions that would break the turn | Would breaking it kill the scene, not just change it? |
-| `## 6. Sound` | rhythm, paragraph length, dialogue share, register | Lines starting `HARD:` are rules, the rest is description |
+| `## 6. Sound` | rhythm, paragraph length, dialogue share, pace of charged moments | Lines starting `HARD:` are rules, the rest is description |
 | `## 7. Anchors` | 2–4 short lines from the sample, at most 25 words each | Examples of the sound — never text to reuse |
 
 ## Hard rules
@@ -36,12 +36,17 @@ Headings exactly as below, in this order. Every layer has at least one `- ` bull
 Hard rules are every line of `5. Never` plus every `6. Sound` line that starts with `HARD:`.
 `patterns.py hard <card>` prints them. They are checked on every scene written from the card.
 
-**Register goes in as `HARD:`.** Swearing, dialect, slang, non-standard punctuation, deliberately long
-or broken sentences — whatever a careful drafter would smooth away — is recorded as a rule with its
-shape, not as an allowance:
+**A hard rule is stated hard.** Write the shape and the place, never an allowance:
 
-- wrong: `мат допустим, 1–2 раза за сцену`
-- right: `HARD: испуг и злость — одним матерным словом отдельным абзацем («Сука.»), не смягчать`
+- wrong: `заряженные моменты можно растягивать`
+- right: `HARD: каждый заряженный момент — отдельный абзац: что он видит → ответ тела → как прячет`
+
+**Voice is not the scene.** How the sample's characters talk — swearing, slang, dialect, a drunk
+drawl, a narrator's quirks — belongs to those characters, not to the scene type. Another book's
+characters will speak differently in the same kind of scene. Keep it out of `HARD:` lines and add
+one Sound line: `голос и манера героев — из их карточек голоса`. Note the voice for the author's
+character cards. Put a register into the card only when the author says it belongs to the scene
+type itself.
 
 ## Using a card in a draft
 
@@ -82,7 +87,7 @@ status: draft
 
 ## 6. Sound
 - короткие доклады-фразы, как в рапорте
-- HARD: канцелярит только в речи героя, рассказчик говорит просто
+- HARD: провал — одной короткой фразой, объяснение героя — длинной
 
 ## 7. Anchors
 - Операция по доставке батона началась в 8:00.

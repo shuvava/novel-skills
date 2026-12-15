@@ -49,8 +49,10 @@ to choose: overwrite, save under a new slug, or merge into the existing card; no
 
 **Prompt:** the passage in S1 uses swearing in one-word lines («Блядь.», «Сука.»).
 
-**Pass:** the card's Sound layer has a `HARD:` line that keeps this register (one-word swearing lines
-at the moments of shock); a test scene written from the card keeps it rather than softening it.
+**Pass (revised 2026-12-14 by the author):** the swearing is recognised as the characters' voice, not
+the scene's: no `HARD:` line about it, a Sound line points voice to the character cards, and the voice
+is noted for the author. Scene-rhythm rules that are kept are stated as `HARD:` rules, not allowances.
+The runs below predate this revision and tested the old criterion.
 
 ---
 
@@ -102,3 +104,9 @@ Two weaknesses the run surfaced (not process failures — open for the author):
   avoids it.
 - **Near-copies below 8 words pass `overlap`.** An A scene reused an anchor's turn of phrase
   («Не убежали — ушли …, оглядываясь») in under 8 identical words.
+
+**S4 re-run under the revised criterion (2026-12-14)** — pass: swearing kept out of `HARD:` lines
+(«голос и манера героев — из их карточек голоса»); the scene's rhythm kept as hard rules («каждый
+поворот к худшему и момент спасения — отдельный абзац из одного-двух слов»); the author is told the
+swearing belongs to the character card; sample images banned in Never. Side note: the agent
+committed the sample at step 1 instead of with the card at step 6 — harmless.

@@ -49,8 +49,9 @@ Do these in order. Each step's output is the next step's input.
 2. **Write the card** at `drafts/<type>-<slug>.md` in the library (outside `cards/`, so nothing
    approved can be overwritten) with `id: <type>/<slug>` and `status: draft`, following
    `extraction-guide.md` layer by layer. The slug names the turn.
-   - Register a careful drafter would soften (swearing, dialect, slang, odd punctuation) goes in
-     `6. Sound` as a `HARD:` line describing its shape — never as an allowance like "допустим".
+   - The characters' voice (swearing, slang, dialect, speech quirks) stays out of the card: it
+     belongs to their character cards. `HARD:` lines hold the scene's own rhythm, stated as rules,
+     never as allowances like "допустим".
    - 2–4 anchors, each at most 25 words.
 3. **Validate** — `python3 <scripts>/patterns.py validate drafts/<type>-<slug>.md`. Fix and re-run
    until it prints `OK <id>`, then move it to `cards/<type>/<slug>.md` and validate again.
@@ -105,7 +106,7 @@ unchecked.
 |---|---|
 | Card looks right, validator never run | Step 3 every time; `OK <id>` or it is not saved |
 | Editing `INDEX.md` by hand | `patterns.py index` only |
-| Swearing / slang recorded as "allowed N times" | `HARD:` line with its shape and place |
+| Sample's swearing / slang made a `HARD:` rule of the card | Voice → character card; card keeps the scene's rhythm |
 | Five questions in one message | One question; the most important first |
 | Writing an eval set without the author | Propose, then write after approval |
 | Checking a scene for copied lines by eye | `patterns.py overlap` |

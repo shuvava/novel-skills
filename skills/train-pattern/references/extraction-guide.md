@@ -52,11 +52,12 @@ Ask: what would a competent but generic drafter add here? Usually: naming the fe
 joke, letting the hero win alone, a speech at the climax, a joke that closes the moment. Each becomes a
 Never line if doing it would undo the Turn.
 
-## 6. Sound — rhythm and register
+## 6. Sound — rhythm, not voice
 
-Paragraph length, sentence length at the peak versus after it, share of dialogue, narrator's diction.
-Then register: everything a careful drafter would soften (swearing, dialect, slang, odd punctuation)
-goes in as a `HARD:` line describing its shape and where it occurs — see `card-format.md`, Hard rules.
+Paragraph length, sentence length at the peak versus after it, share of dialogue, how long a charged
+moment lasts. Separate the scene from the people in it: swearing, slang, dialect, a drunk drawl are
+these characters' voice and go to their character cards, not here — see `card-format.md`, Voice is
+not the scene. Rules about the scene's own rhythm go in as `HARD:` lines.
 
 ## 7. Anchors — 2–4 lines
 
