@@ -68,6 +68,22 @@ class PrepareTest(EvalTestCase):
         allowed = set(shared_runs(anchors, self.sample))
         self.assertTrue(set(shared_runs(prompt, self.sample)) <= allowed)
 
+    def test_both_prompts_name_the_scene_type(self):
+        run = self.make_run(scenes=False)
+        for side in ("A", "B"):
+            self.assertIn("Scene type: romance", (run / f"r1/{side}.prompt.md").read_text())
+
+    def test_prompt_length_is_configurable(self):
+        run = prepare(self.lib, CARD_ID, "romance", "none", run_id="2026-12-13-len-1", words="1200-1500")
+        for side in ("A", "B"):
+            text = (run / f"r1/{side}.prompt.md").read_text()
+            self.assertIn("1200-1500 words", text)
+            self.assertNotIn("600-800", text)
+
+    def test_prompt_A_marks_move_quotes_as_never_copy(self):
+        prompt = (self.make_run(scenes=False) / "r1/A.prompt.md").read_text()
+        self.assertIn("## 4. Moves (quotes show the technique — never copy them)", prompt)
+
     def test_prompt_B_baseline_none_has_no_card(self):
         prompt = (self.make_run(scenes=False) / "r1/B.prompt.md").read_text()
         self.assertNotIn("касание рук во время дела", prompt)

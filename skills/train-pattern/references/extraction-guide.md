@@ -21,6 +21,20 @@ From Swain's motivation–reaction units: something happens, the character react
 feeling, then action, then speech. One beat = one step up. List them in order; 4–12 beats for a
 1–3 page passage. If two beats do the same thing, merge them.
 
+**Mark the charge.** Most beats carry the plot; 3–4 carry the scene's effect (the tension, the
+laugh, the fear). Mark those `(заряд)` / `(charge)`. A drafter short of room keeps the charged beats
+and drops the rest — never the other way round.
+
+**Record the pace of a charged moment.** If the sample gives a charged moment a whole paragraph
+(what is seen → the body's answer → the attempt to hide it → what it does to the task), write that
+as a `HARD:` Sound line. A card that lists the moment without its length gets it back as one line,
+and the effect is gone. Invented example: a sample where a dropped glove takes a full paragraph to
+pick up → `HARD: каждый заряженный момент — отдельный абзац, не строка`.
+
+**Ban the sample's images.** The sample's concrete details (the object, the gesture, the exact
+touch) are the first thing a drafter re-skins. Add a Never line naming them, so the drafter invents
+equivalents from its own setting.
+
 ## 4. Moves — how it is written, with proof
 
 Claims backed by evidence, as in an author style sheet (claim + excerpt): each move is one sentence

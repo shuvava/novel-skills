@@ -74,7 +74,9 @@ Quality is the author's blind call; judges only pre-filter (HANDOFF §3).
 1. **Eval set.** `evals/sets/<type>.md` holds 3–5 scene requests (`## r1` + 1–3 lines: who, where,
    what is at stake). If it does not exist, propose requests to the author and write the file only
    after they approve it. Requests are invented; none reuses the sample's people or situation.
-2. `python3 <scripts>/evals.py prepare --card <id> --set <type> --baseline none` → prints the run dir.
+2. `python3 <scripts>/evals.py prepare --card <id> --set <type> --baseline none --words <N-M>` →
+   prints the run dir. Pick `--words` near the sample's length: a card squeezed into a third of its
+   sample's length loses what builds slowly.
 3. **Write the scenes.** For each request, one fresh subagent per prompt: it reads
    `<req>/A.prompt.md` and writes `<req>/A.md`; another reads `B.prompt.md` and writes `B.md`.
 4. **Copy check** every A scene: `python3 <scripts>/patterns.py overlap <run>/<req>/A.md --sample <id>`.

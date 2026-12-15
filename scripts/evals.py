@@ -3,7 +3,7 @@
 
 Quality is decided by the author, blind; LLM judges only pre-filter (CONVENTIONS.md §10).
 
-    evals.py prepare --card romance/x --set romance [--baseline none|<card-id>]
+    evals.py prepare --card romance/x --set romance [--baseline none|<card-id>] [--words 600-800]
     #   Claude subagents write <run>/<req>/A.md (from the card) and B.md (baseline) from the prompts
     evals.py judge-prompt RUN                  # <req>/judge.1.md (X=A, Y=B) and judge.2.md (X=B, Y=A)
     evals.py add RUN --judge claude --req r1 --order 1 --reply reply.json   # a Claude subagent's reply
@@ -48,7 +48,7 @@ TRANSIENT = {408, 429, 500, 502, 503, 504, 520, 522, 524}
 CLAUDE = "claude"
 KEY = "OPENROUTER_API_KEY"
 
-SCENE_RULES = """Write one scene of 600-800 words in the language of the request.
+SCENE_RULES = """Write one scene of {words} words in the language of the request.
 Invent the people and the details; do not reuse names or situations from any example.
 Show, do not explain. No title, no commentary — only the scene."""
 
@@ -81,6 +81,8 @@ def card_text(card: Card) -> str:
         items = card.layers.get(key, [])
         if key == "anchors":
             head += " (examples of the sound — never copy them)"
+        elif key == "moves":
+            head += " (quotes show the technique — never copy them)"
         out.append(f"## {head}\n" + "\n".join(f"- {i}" for i in items))
     return "\n\n".join(out)
 
@@ -95,22 +97,25 @@ def _new_run_id(library: Path, card_id: str) -> str:
 
 
 def prepare(library: Path, card_id: str, set_type: str, baseline: str = "none",
-            run_id: str | None = None) -> Path:
+            run_id: str | None = None, words: str = "600-800") -> Path:
     library = Path(library)
     card = parse_card(library / "cards" / f"{card_id}.md")
     base = None if baseline == "none" else parse_card(library / "cards" / f"{baseline}.md")
     requests = read_set(library, set_type)
     run = library / "evals" / "runs" / (run_id or _new_run_id(library, card_id))
-    for req, situation in requests.items():
+    rules = SCENE_RULES.format(words=words)
+    for req, request in requests.items():
         (run / req).mkdir(parents=True, exist_ok=True)
-        a = f"# Request\n{situation}\n\n# How to write it\n{SCENE_RULES}\n\n# Pattern card\n{card_text(card)}\n"
+        situation = f"Scene type: {set_type}\n{request}"
+        a = f"# Request\n{situation}\n\n# How to write it\n{rules}\n\n# Pattern card\n{card_text(card)}\n"
         if base is None:
-            b = f"# Request\n{situation}\n\n# How to write it\n{SCENE_RULES}\n"
+            b = f"# Request\n{situation}\n\n# How to write it\n{rules}\n"
         else:
-            b = f"# Request\n{situation}\n\n# How to write it\n{SCENE_RULES}\n\n# Pattern card\n{card_text(base)}\n"
+            b = f"# Request\n{situation}\n\n# How to write it\n{rules}\n\n# Pattern card\n{card_text(base)}\n"
         (run / req / "A.prompt.md").write_text(a, encoding="utf-8")
         (run / req / "B.prompt.md").write_text(b, encoding="utf-8")
-    meta = {"card": card_id, "baseline": baseline, "set": set_type, "requests": list(requests)}
+    meta = {"card": card_id, "baseline": baseline, "set": set_type, "words": words,
+            "requests": list(requests)}
     (run / "run.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     return run
 
@@ -315,6 +320,7 @@ def main(argv: list[str]) -> int:
     p.add_argument("--card", required=True)
     p.add_argument("--set", required=True, dest="set_type")
     p.add_argument("--baseline", default="none")
+    p.add_argument("--words", default="600-800", help="scene length, e.g. 1200-1500")
     for name in ("judge-prompt", "judge", "tally", "verdict", "add"):
         sub.add_parser(name).add_argument("run")
     sub.choices["judge"].add_argument("--judge", nargs="+")
@@ -340,7 +346,7 @@ def main(argv: list[str]) -> int:
         return 2
 
     if a.cmd == "prepare":
-        run = prepare(library, a.card, a.set_type, a.baseline)
+        run = prepare(library, a.card, a.set_type, a.baseline, words=a.words)
         print(run)
         return 0
     if a.cmd == "report":
