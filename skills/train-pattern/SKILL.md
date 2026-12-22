@@ -34,8 +34,9 @@ Inline. The author reads the card and corrects it; the card is only as good as t
 - `<library>/evals/runs/<run-id>/`, `<library>/evals/log.jsonl` — card tests (Part B).
 - One commit in the library repo per finished step, explicit paths.
 
-Resolve `<scripts>` first (CONVENTIONS §8) and run every command from the library root, or pass
-`--library`.
+`<scripts>` is `${CLAUDE_PLUGIN_ROOT}/scripts`; quote it in commands. If that folder has no
+`patterns.py`, resolve it as in CONVENTIONS §8. CONVENTIONS is
+[CONVENTIONS.md](../../CONVENTIONS.md). Run every command from the library root, or pass `--library`.
 
 ---
 

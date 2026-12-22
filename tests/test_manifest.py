@@ -17,6 +17,11 @@ class ManifestTest(unittest.TestCase):
         self.assertEqual(m["plugins"][0]["name"], "novel")
         self.assertEqual(m["plugins"][0]["source"], "./")
 
+    def test_skill_names_the_scripts_folder(self):
+        # Claude Code fills this in only inside a SKILL.md; the Bash tool has no such variable.
+        text = (ROOT / "skills/train-pattern/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("${CLAUDE_PLUGIN_ROOT}/scripts", text)
+
 
 if __name__ == "__main__":
     unittest.main()

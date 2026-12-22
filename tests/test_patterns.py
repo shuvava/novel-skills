@@ -81,6 +81,15 @@ class ValidateCardTest(TempLibrary):
         p = self.edit("- Покраснела почему-то она.", "- " + long_anchor)
         self.assertIn("anchor 1 has 26 words (max 25)", validate_card(p))
 
+    def test_wrapped_anchor_counts_as_one(self):
+        half = " ".join(["слово"] * 20)
+        p = self.edit("- Покраснела почему-то она.", f"- {half}\n  {half}")
+        self.assertIn("anchor 1 has 40 words (max 25)", validate_card(p))
+
+    def test_wrapped_never_is_one_hard_rule(self):
+        p = self.edit("- не называть влюблённость словами", "- не называть\n  влюблённость словами")
+        self.assertEqual(hard_rules(parse_card(p)), hard_rules(parse_card(VALID)))
+
     def test_move_without_quote(self):
         p = self.edit("- у неё свой ход: «и не встала»", "- у неё свой ход, без цитаты")
         self.assertIn("move 2 has no quoted evidence", validate_card(p))

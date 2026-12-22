@@ -147,11 +147,13 @@ must not leak into the plugin.
 | Markdown links inside a SKILL.md (`../../CONVENTIONS.md`) | that SKILL.md's own directory |
 | **Paths in bash commands** | **the cwd — the project root** |
 
-A bash command never uses `../../scripts/...`. Skills write `<scripts>/patterns.py` and resolve
-`<scripts>` at run time, first hit wins:
+A bash command never uses `../../scripts/...`. Skills write `<scripts>/patterns.py`, and each SKILL.md
+says that `<scripts>` is `${CLAUDE_PLUGIN_ROOT}/scripts`. Claude Code replaces that variable with the
+real path only in the SKILL.md itself: it is not set in the shell, and it is not replaced in this file
+or in references. Without an installed plugin, find the folder, first hit wins:
 
 ```bash
-for d in .agents/scripts ~/.agents/scripts "$CLAUDE_PLUGIN_ROOT/scripts" scripts; do
+for d in .agents/scripts ~/.agents/scripts scripts; do
   [ -f "$d/patterns.py" ] && SCRIPTS="$d" && break
 done
 ```

@@ -68,15 +68,21 @@ def read_frontmatter(text: str) -> tuple[dict, str]:
 
 
 def _items(lines: list[str]) -> list[str]:
-    out = []
+    """One item per bullet; a line that wraps onto the next one is still the same item."""
+    out: list[str] = []
+    open_item = False  # does the previous line belong to an item this line can continue?
     for line in lines:
         s = line.strip()
-        if not s:
-            continue
-        if s.startswith(("- ", "* ")):
+        bullet = s.startswith(("- ", "* "))
+        if bullet:
             s = s[2:].strip()
-        if s:
+        if not s:
+            open_item = False
+        elif open_item and not bullet:
+            out[-1] += " " + s
+        else:
             out.append(s)
+            open_item = True
     return out
 
 
