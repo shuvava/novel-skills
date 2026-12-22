@@ -1,0 +1,66 @@
+# HANDOFF.md
+
+Context for continuing work on the `novel` plugin. The files encode *what* the plugin does; this records
+*why*. The history before v0.1.0 — the lessons of a serialised fanfic — is in the
+predecessor's `fanfic-skills/HANDOFF.md`; read it before removing a rule that looks arbitrary.
+
+Design: `docs/superpowers/specs/2026-12-07-novel-skills-design.md`. Build plans:
+`docs/superpowers/plans/`.
+
+---
+
+## What this is
+
+A plugin for writing an **original** novel series (no source text) from a one-line idea: interview
+planning, a shared library of scene pattern cards trained from example passages, chapter drafting
+checked against those cards, localized editions in several languages, and simultaneous serial
+publishing on several sites. Built in six plans; plan 1 is the foundation and `train-pattern`.
+
+---
+
+## Decisions and their reasons
+
+### 1. Readers found the predecessor's book boring — that is the problem this solves
+
+The romance went unnoticed (a handful of one-to-three-line moments, each closed by a joke), the jokes
+and the action scenes were weak. The planning had no way to track a sub-line or a reader promise, and
+the drafting had no model of what a *good* scene of a given kind looks like for this author.
+
+### 2. Pattern cards store moves, not counts
+
+The predecessor recorded style as counts (punctuation per 1000 words). Matching the counts changed
+nothing a reader noticed; giving the narrator his comic *behaviour* back did. So a card records how a
+scene works — its turn, its beat chain, its moves with quoted evidence, its hard prohibitions — and only
+then its sound. Invented example: "the joke may deflate the moment only at its peak and only from the
+plot (*'— You forgot to lock the shop, didn't you?'*); the warmth comes back; the body, not the joke, gets
+the last word."
+
+### 3. Quality is judged blind and pairwise; the author decides
+
+Every metric the predecessor tried — edit-rate scoring of critics, style counts, a fine-tune — was
+overturned by the author's blind read. So unit tests cover only deterministic code. Whether a card
+improves scenes is decided by comparing two versions blind: LLM judges from two model families
+pre-filter, the author's verdicts decide, and the judges' agreement with the author is tracked.
+
+### 4. The bible wall
+
+Chapters never write into the bible. New facts go to `bible/drafted/` and enter the bible only when the
+author approves them. Without the wall, each chapter's inventions become the next chapter's facts and
+errors compound (CONVENTIONS §3).
+
+### 5. Interview, one question at a time
+
+Planning is an interview: one question per message, each with a recommended answer, ratified layer by
+layer. Several questions at once get half-answered; a question about something the files already say
+wastes the author's attention.
+
+### 6. Book-agnostic plugin, three repos
+
+The plugin holds methods; the library holds the author's taste and samples; the series repo holds the
+book. One author's habits or another author's text must never ship with the plugin (CONVENTIONS §2, §8).
+
+### 7. Clean port, one skill at a time
+
+The predecessor was not forked. Each skill is copied only after review, with a port note listing what
+was kept, rewritten or dropped and why (`docs/port-notes/`), so no fanfic assumption (canon tiers,
+source citations) leaks in unnoticed.
