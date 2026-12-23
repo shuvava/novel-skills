@@ -82,3 +82,20 @@ decided in the plan, in the scene's `New` field.
 
 For funny scenes a short plain request beat every card in the author's blind reading. So a scene type
 may default to `lesson/<name>`; the planner and the drafter treat it like a card without layers.
+
+### 11. Card scenes are written by a fresh writer (plan 3)
+
+Cards were tested with writers who saw a short request and the card, nothing else. A drafter who holds the
+whole plan writes from the plan and treats the card as advice. So `write-chapter` gives a fight, a romantic
+moment or a funny scene to a fresh subagent with `draft.py brief --scene`, then sets it into the chapter.
+
+### 12. The cold reader (plan 3)
+
+The predecessor checked chapters against the plan and shipped a romance nobody noticed: the checker knew it
+was there. The cold reader gets only the page, says where it was bored and whether it saw any attraction, and
+its answer is compared with the plan. It is the check aimed at the problem in §1.
+
+### 13. Spent moves (plan 3)
+
+`reconcile` records which moves each card or lesson spent in a chapter, and `draft.py brief` hands that list to
+the next writer. With `New` in the scene row (§9) this is the guard against one fight written ten times.

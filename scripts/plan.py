@@ -26,7 +26,7 @@ THRESHOLDS = {"promise_gap": 8, "line_gap": 6, "flat_gap": 4}
 PEAK = 4  # tension 1-5; 4 and 5 are peaks
 ACTION_TYPES = {"action", "fight"}
 ROMANCE_TYPES = {"romance", "romance-moment"}
-SCENE_FIELDS = ("POV", "Goal", "Conflict", "Outcome", "Value", "Point", "Lines", "Type", "Card")
+SCENE_FIELDS = ("POV", "Goal", "Conflict", "Outcome", "Value", "Point", "Lines", "Type", "Card", "Present")
 NONE = {"", "-", "—", "none", "нет"}
 SURVIVAL_RE = re.compile(r"^(to )?(survive|stay alive|survival|life|выжить|выживание|жизнь|остаться в живых)\W*$", re.I)
 COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
@@ -201,6 +201,28 @@ def check_book(chapters: list[dict], promises: dict, lines: dict, s_promises: di
             yield f"flat-stretch:{_span(a + 1, b - 1)}", f"{b - a - 1} chapters with no peak (limit {cfg['flat_gap']})"
 
 
+def names(cell: str) -> list[str]:
+    return [n.strip() for n in cell.split(",") if not is_none(n)]
+
+
+def character_pages(root: Path) -> dict[str, Path]:
+    """{name in lower case: page}, from each page's `name:`."""
+    out = {}
+    for path in sorted((root / "bible/characters").glob("*.md")):
+        meta, _ = read_frontmatter(path.read_text(encoding="utf-8"))
+        out[str(meta.get("name") or path.stem).lower()] = path
+    return out
+
+
+def find_page(pages: dict[str, Path], name: str) -> Path | None:
+    """The page for a name as a scene spells it: in full, or by the part that only one page has."""
+    name = name.lower()
+    if name in pages:
+        return pages[name]
+    found = [path for full, path in pages.items() if name in full.split()]
+    return found[0] if len(found) == 1 else None
+
+
 def read_scenes(folder: Path) -> list[dict]:
     """Scenes of every `arc-*.md`: `### ch03.1 — title`, then `- **Field:** value` lines."""
     scenes, seen = [], set()
@@ -215,7 +237,7 @@ def read_scenes(folder: Path) -> list[dict]:
                 if sid in seen:
                     raise PlanError(f"{path}:{n}: scene {sid} appears twice")
                 seen.add(sid)
-                current, field = {"id": sid, "ch": int(m[1])}, None
+                current, field = {"id": sid, "ch": int(m[1]), "title": line[m.end():].strip(" —–-")}, None
                 scenes.append(current)
             elif line.startswith("#"):
                 current = None
@@ -246,6 +268,11 @@ def check_scenes(scenes: list[dict], chapters: list[dict], known_lines: set, lib
     by_ch = {r["ch"]: r for r in chapters}
     used: dict[str, str] = {}
     carried: dict[int, set] = {}
+    pages = character_pages(root)
+    unknown = dict.fromkeys(n for s in scenes for n in names(s.get("Present", "")) if not find_page(pages, n))
+    for name in unknown:
+        where = ", ".join(s["id"] for s in scenes if name in names(s.get("Present", "")))
+        yield f"no-page:{name}", f"in {where}, no page in bible/characters/, or more than one fits"
     for s in scenes:
         sid = s["id"]
         missing = [f for f in SCENE_FIELDS if f != "Card" and is_none(s.get(f, ""))]

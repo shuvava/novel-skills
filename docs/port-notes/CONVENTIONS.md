@@ -17,6 +17,6 @@ Source: `fanfic-skills/CONVENTIONS.md` (v0.28.0). One row per old section.
 | 11. Character depth threshold | kept | §13 | Signals unchanged; the page lives in `bible/characters/`. |
 | 12. Secrets | kept | §11 | Key table starts empty; keys added by the plan that adds the script. |
 | 13. Publication | deferred | plan 5 | Multi-site publishing changes it substantially. |
-| 14. One chapter per session | deferred | plan 3 | Owned by `write-chapter`. |
+| 14. One chapter per session | kept | §14 | Shortened; the brief replaces the list of files to load. |
 | Skill metadata (HANDOFF.md) | moved here | §12 | A rule every skill follows belongs in CONVENTIONS; the per-skill mode matrix dropped (skills differ). |
 | — | new | §2 Repos and config | Three-repo layout, `SERIES.md` keys, library resolution order (spec §8.3). |
