@@ -41,7 +41,8 @@ command from the series root.
   Recommend something specific to this story, not the genre's default.
 - **Look up facts, ask decisions.** What the files or the author already said is stated, not asked.
 - **Dependency order.** Do not ask about a scene while the ending is open.
-- If the author asks for options, give three that differ in kind, say which you would keep and why.
+- If the author asks for options, give three that differ in kind, say which you would keep and why. If they want
+  many, or have no idea yet, switch to `brainstorm` and come back with what survived.
 - "Decide for me" → decide, show the whole layer, and still get one yes.
 - **A layer is written to disk only after the author approves it**, and the next one starts after that.
 - Talk and plan in plain words: a row the author would not say aloud to a friend («динамика доверия»)
@@ -53,6 +54,7 @@ finished step is not asked again.
 ## Steps
 
 ### 0. Idea → `intent.md`
+Read `series/IDEAS.md` and `SERIES_ARC.md` if they exist; a shortlisted idea is a candidate, still to be asked about.
 Settle, in this order: book 1 of a series, a standalone, or a sequel · genre and what its reader comes
 for · the hero, what they want, what in them stands in the way · the central conflict and who or what
 pushes back · the ending · what the book is about under the plot · point of view and tense · length and

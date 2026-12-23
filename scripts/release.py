@@ -274,6 +274,15 @@ def cmd_status(b: Book, a) -> int:
     return 1 if problems else 0
 
 
+def picture_owed(b: Book, ch: int) -> bool:
+    """`pictures: every` in SERIES.md, or a `picture` cell in the chapter's row."""
+    if read_series(b.root).get("pictures") == "every":
+        return True
+    path = b.dir / "plan/chapters.md"
+    rows = read_table(path, ("ch",)) if path.is_file() else []
+    return any(r["ch"] == str(ch) and not is_none(r.get("picture", "")) for r in rows)
+
+
 def blockers(b: Book, sites: dict, ch: int, without: list[str], alone: bool = False) -> list[str]:
     """Why this chapter may not go out. `alone` leaves out the earlier chapters."""
     out, rows = [], b.rows()
@@ -283,6 +292,8 @@ def blockers(b: Book, sites: dict, ch: int, without: list[str], alone: bool = Fa
     planned = front_value(source["front"], "chapter")
     if planned and planned.lstrip("0") != str(ch):
         out.append(f"the file is ch{ch:02d}, its frontmatter says chapter {planned}")
+    if picture_owed(b, ch) and not any(x[0] == "image" for x in source["blocks"]):
+        out.append("the plan gives this chapter a picture and it has none: illustrate")
     earlier = [] if alone else range(1, ch)
     out += [f"there is no ch{c:02d}: chapters go in order" for c in earlier if c not in b.chapters()]
     for lang in (x for x in b.langs if x not in without):

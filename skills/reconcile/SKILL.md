@@ -79,7 +79,7 @@ built from. Later scenes are told not to repeat them.
 - Does the next chapter still start where this one ends? Are the promises and lines its row names really moved?
   Correct the row, run `plan.py check`, and show the author any new finding.
 - A chapter that changed the story's direction → `plan-book` before the next one.
-- Set `status: final`. Commit.
+- Set `status: final`. Commit. The row has a `picture` → `illustrate` before `localize`.
 
 ## Completion report
 Contradictions found and settled; facts accepted, rejected, waiting; scene rows not delivered; plan rows

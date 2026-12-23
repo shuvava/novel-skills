@@ -123,3 +123,20 @@ editions that would be twelve, so the ledger is the only record and `sent/` hold
 Sites changed their rules on AI text several times in 2026, and some show marked books lower. The plugin
 makes the author read the current rule and record a true label (`gate` blocks without one), and does not help to
 avoid detection: a hidden book or a lost account costs more than a lower place in a list.
+
+### 17. The author's edits are the only judge (plan 6)
+
+`edits.py` compares the frozen draft with the text the author kept, or with the text first sent. It counts words that
+short edits keep removing, and leaves the meaning to a reader. A rule needs three instances in two chapters. The
+predecessor's comparison with a source author's habits had no counterpart here: there is no source.
+
+### 18. The bible check leaves nothing behind (plan 6)
+
+`bible.py` counts, a fresh reader looks for contradictions, and the report stays in the conversation. The
+predecessor's report files were read once and then lied.
+
+### 19. One picture script (plan 6)
+
+Prompt check, generation, placement and cleaning were four scripts; they share the prompt format, so they are one.
+Whether a chapter is live is read from the ledger. A request whose connection broke is not repeated: it may have
+been paid for.
