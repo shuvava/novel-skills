@@ -11,8 +11,10 @@ Design: [docs/superpowers/specs/2026-12-07-novel-skills-design.md](docs/superpow
 | `plan-book` | idea → promises, bible, lines, parts, chapters, scenes of the next arc | ready |
 | `develop-character` | creates or deepens one character, with a voice | ready |
 | `train-pattern` | turns an example passage into a scene card | ready |
-| `write-chapter`, `reconcile`, `naturalize` | chapters, checks, clean prose | next |
-| `localize` | English, French and Spanish editions | planned |
+| `write-chapter` | one chapter: sheet, scenes from cards, fresh readers | ready |
+| `naturalize` | clumsy or machine-made sentences, meaning untouched | ready |
+| `reconcile` | final check, new facts into the bible by your word, continuity | ready |
+| `localize` | English, French and Spanish editions | next |
 | `publish` | one release on every site | planned |
 | `cover`, `illustrate`, `refine-harness`, `brainstorm`, `bible-lint` | extras | planned |
 

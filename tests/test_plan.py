@@ -26,7 +26,7 @@ def chapters(n, **cells):
 
 def scene(sid="ch01.1", **fields):
     base = {"POV": "Anna", "Goal": "g", "Conflict": "c", "Outcome": "o", "Value": "alone → trusted",
-            "Point": "p", "Lines": "main", "Type": "romance", "Card": CARD, "Partner acts": "Mark stays"}
+            "Point": "p", "Lines": "main", "Type": "romance", "Card": CARD, "Partner acts": "Mark stays", "Present": "Anna, Mark"}
     base.update({k.replace("_", " "): v for k, v in fields.items()})
     return f"### {sid} — title\n" + "".join(f"- **{k}:** {v}\n" for k, v in base.items()) + "\n"
 
@@ -43,6 +43,9 @@ class PlanTest(unittest.TestCase):
         self.add("promises.md", "| P1 | p | s | end |\n")
         self.add("lines.md", "| main | m | main | a | b |\n")
         self.write("chapters.md", chapters(3))
+        for name in ("Anna", "Mark"):
+            (self.root / f"bible/characters/{name.lower()}.md").write_text(
+                f"---\nname: {name}\nlocalization: variable\nage: 30\n---\n\n## Want\n{name} wants a boat.\n")
 
     def run_plan(self, *args):
         r = subprocess.run([sys.executable, str(ROOT / "scripts/plan.py"), *args], cwd=self.root,
@@ -159,7 +162,7 @@ class BookChecks(PlanTest):
                 self.assertIn(says, r.stderr)
 
     def test_character_needs_an_age(self):
-        (self.root / "bible/characters/anna.md").write_text("---\nlocalization: variable\n---\n")
+        (self.root / "bible/characters/anna.md").write_text("---\nname: Anna\nlocalization: variable\n---\n")
         self.assertEqual(self.keys(), ["no-age:characters/anna.md"])
 
     def test_bible_pages_say_what_may_be_localized(self):
@@ -229,6 +232,18 @@ class SceneChecks(PlanTest):
         self.write("chapters.md", chapters(3, c1={"lines": "main, love"}))
         self.scenes(scene("ch01.1", Lines="main, love"), scene("ch03.1", Lines="main, love", New="n"), scene("ch07.1", New="n"))
         self.assertEqual(self.keys(), ["line-mismatch:love:ch03.1", "orphan-scene:ch07.1", "no-scenes:ch02"])
+
+    def test_everyone_present_has_a_page(self):
+        self.scenes(scene(Present="Anna, Гордей"))
+        self.assertEqual(self.keys(), ["no-page:Гордей"])
+
+    def test_a_first_name_finds_the_page_unless_two_fit(self):
+        page = self.root / "bible/characters/lun.md"
+        page.write_text("---\nname: Агата Лунь\nlocalization: variable\nage: 29\n---\n")
+        self.scenes(scene(Present="Агата"))
+        self.assertEqual(self.keys(0), [])
+        page.with_name("rog.md").write_text("---\nname: Агата Рог\nlocalization: variable\nage: 40\n---\n")
+        self.assertEqual(self.keys(), ["no-page:Агата"])
 
     def test_duplicate_scene(self):
         self.scenes(scene(), scene())

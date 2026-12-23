@@ -18,6 +18,9 @@ default_patterns:                            # scene type → card, or lesson/<n
 promise_gap: 8      # optional: chapters a promise may go without progress
 line_gap: 6         # optional: chapters in a row a line may be absent
 flat_gap: 4         # optional: chapters in a row without a peak
+chapter_words: 2000-3000    # checked on every draft
+naturalness: review         # review | auto-safe | off (naturalize)
+critics: [claude]           # readers of the prose; an OpenRouter model id adds an outside one
 ```
 
 Fill `patterns` and `default_patterns` once, at the start of step 6: propose the whole list, get one yes. A `lesson/<name>` entry is
@@ -61,7 +64,7 @@ Book ids start with `P`, series ids with `S`.
 ## outline.md
 
 `## Story` (five sentences) · `## Lines` (a beat sheet per line) · `## Parts` (per part: `### Part N —
-title`, a paragraph, the card from part-checks.md) · `## End state` (where everyone is on the last
+title (ch1-ch9)`, a paragraph, the card from part-checks.md) · `## End state` (where everyone is on the last
 page; the next book starts here).
 
 ## chapters.md
@@ -85,6 +88,7 @@ page; the next book starts here).
 ### ch03.1 — Паром ночью
 
 - **POV:** Лея
+- **Present:** Лея, Паромщик
 - **Setting:** паром, туман, час до смены стражи
 - **Goal:** переправиться, не назвав имени
 - **Conflict:** паромщик знает цену молчания и просит больше
@@ -103,9 +107,11 @@ page; the next book starts here).
 
 `Type`, one or two of: `romance`, `fight`, `action` (chase, escape, stealth), `humour`, `argument`,
 `discovery`, `choice`, `work`, `rest`, `farewell`. Another short English word is allowed when none fits.
-`POV` is spelled as in the chapter row.
+`POV` is spelled as in the chapter row. `Present` lists everyone in the scene above the depth threshold
+(CONVENTIONS §13), spelled as `name:` on their page or by a part of it no one
+else has; the drafter is given exactly these pages.
 
-Required: POV, Goal, Conflict, Outcome, Value, Point, Lines, Type, Card. `Stake` for `action` and
+Required: POV, Goal, Conflict, Outcome, Value, Point, Lines, Type, Card, Present. `Stake` for `action` and
 `fight`. `Partner acts` for `romance` and `romance-moment`. `New` when the card was used before.
 `Card` takes one primary and at most one secondary, separated by a comma, or `none`.
 

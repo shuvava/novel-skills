@@ -227,7 +227,7 @@ the shell wins over the file.
 
 | Key | Used by |
 |---|---|
-| `OPENROUTER_API_KEY` | `evals.py judge` — the non-Claude judges of `train-pattern`'s card test |
+| `OPENROUTER_API_KEY` | `evals.py judge` — the non-Claude judges of `train-pattern`'s card test; `readers.py run` — outside `critics:` of the prose, if any |
 
 A new key is added to this table and to the plugin's root `.env.example`, never to a skill folder.
 
@@ -292,3 +292,19 @@ appearance with no act.
 
 Depth is not exposition: the page is the planner's knowledge, and its reveal schedule decides what
 reaches the reader.
+
+---
+
+## 14. One chapter per session; lookups outside it
+
+Every call re-reads the whole conversation, so a session's cost grows with its length. Measured on the
+predecessor: three chapters in one session cost about twice as much as three sessions, and re-reading was
+72% of the spend.
+
+- **One chapter, one session.** Everything a chapter needs is on disk, and `draft.py brief` collects it. If
+  this session already wrote another chapter, say so and suggest a fresh one before loading anything.
+- **Revisions in a fresh session too**, with only what `write-chapter` step 6 lists.
+- **Lookups go to a subagent**: the question, the places to look, an answer of a few lines with exact quotes.
+- **Several edits to one file go in one call.**
+- Readers whose answers are checked against the text (`voice`, `facts`, `prose`) may run on a cheaper model
+  where the host allows it. Prose is written by the session's model.
