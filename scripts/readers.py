@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fresh-context readers of a chapter plan or a draft — standard library only.
 
-    readers.py prompt TARGET --check breaks|facts|cold|prose|voice --dir D     # D/<check>.prompt.md
+    readers.py prompt TARGET --check breaks|facts|cold|prose|voice|native --dir D  # D/<check>.prompt.md
     readers.py run    TARGET --check prose --dir D [--model ID ...]            # outside models (OpenRouter)
     readers.py add    TARGET --check C --dir D --reply R.json [--reply R2.json]  # D/<check>.report.md
     readers.py apply  TARGET --check C --dir D --take 1,3 | --all [--skip 2]   # make the accepted fixes
@@ -112,6 +112,30 @@ have said it. A rule that depends on company or place: check who is present firs
 `fix` replaces the quote: the smallest change that makes it theirs. Keep what the line says and does, its
 joke and its punctuation. Put the broken rule in `evidence`, copied from the page.
 """ + SHAPE % '"<speaker: page, or none; lines checked>"',
+    "native": """You read serial fiction in the target's language every day, and this is your native market. You have not been
+told where the text comes from. Open no other file. Point at what betrays a translation or stops you:
+- a sentence built the way another language builds it; an idiom nobody here says; a false friend;
+- dialogue punctuation, address or titles that are not how fiction here does it;
+- a name, dish, joke or reference that needs a culture you do not have, where the story needs you to get it;
+- a line meant to be funny, frightening or tender that is only correct;
+- a term a reader of this genre here would expect under another name.
+
+Do not flag invented words of this world, a character's own way of speaking, or anything the notes after the
+text settle: they outrank your taste. `fix`: the smallest repair with the same facts. At most 20 flags.
+In `notes`: would you guess it was translated, and from which sentence; where you smiled; whether you would
+open the next chapter.
+""" + SHAPE % '"<answer>"',
+    "same": """You get an original and the same paragraphs of a localized edition, said back by someone who never saw the
+original. Find what the edition changed. Open no other file.
+
+Must be the same: events and their order, who does and says what, who knows what, numbers that matter, the
+rules of magic and their price, ages, how people stand to each other, what is only hinted, the point of a
+joke. May differ: wording, sayings, names and skin listed under "Allowed changes", units, word order.
+A difference that saying it back could cause by itself is not a flag, unless the meaning turned over.
+
+`quote`: the words of the ORIGINAL whose meaning was lost, added to or changed. `evidence`: the paragraph
+number and the words said back. Leave `fix` empty.
+""" + SHAPE % '',
 }
 
 
@@ -137,7 +161,12 @@ def harness(target: Path) -> Path:
 
 
 def build_prompt(target: Path, check: str) -> str:
+    if check == "same":
+        raise PlanError("`edition.py same` writes this prompt: it needs the edition said back")
     extra = ""
+    if check == "native":
+        sheet = target.parent.parent / "SHEET.md"
+        extra = f"\n\n---\n\n# NOTES\n\n{body(sheet)}" if sheet.is_file() else ""
     if check == "prose":
         style = Path("bible/style.md")
         notes = [body(style) if style.is_file() else "",
@@ -146,7 +175,7 @@ def build_prompt(target: Path, check: str) -> str:
     if check == "breaks":
         asked = section_of(harness(target), "Logic examples")
         extra = f"\n\n---\n\n# Questions this author asked before; ask questions like these\n\n{asked}" if asked else ""
-    where = "" if check == "cold" else f": {target}"
+    where = "" if check in ("cold", "native") else f": {target}"
     return f"{TASKS[check]}\n\n---\n\n# TARGET{where}\n\n{body(target)}{extra}\n"
 
 

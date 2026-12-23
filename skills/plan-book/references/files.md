@@ -18,6 +18,7 @@ default_patterns:                            # scene type → card, or lesson/<n
 promise_gap: 8      # optional: chapters a promise may go without progress
 line_gap: 6         # optional: chapters in a row a line may be absent
 flat_gap: 4         # optional: chapters in a row without a peak
+editions: [en, fr, es]      # localized editions, by language code (localize)
 chapter_words: 2000-3000    # checked on every draft
 naturalness: review         # review | auto-safe | off (naturalize)
 critics: [claude]           # readers of the prose; an OpenRouter model id adds an outside one
