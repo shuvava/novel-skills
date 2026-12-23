@@ -41,7 +41,7 @@ GLOSSARY = """# Glossary
 """
 
 
-class EditionTest(ChapterTest):
+class EditionCase(ChapterTest):
     def setUp(self):
         super().setUp()
         s = self.root / "SERIES.md"
@@ -65,9 +65,15 @@ class EditionTest(ChapterTest):
         self.assertIn(a, path.read_text())
         path.write_text(path.read_text().replace(a, b))
 
+
+class EditionTest(EditionCase):
     def test_clean(self):
         r = self.ed("check")
         self.assertEqual((r.returncode, r.stdout), (0, "errors=0 look=0\n"))
+
+    def test_empty_frontmatter(self):
+        self.edit("---\ntitle: The Ferry\n---\n", "---\n---\n")
+        self.assertEqual(self.ed("check").returncode, 0, self.ed("check").stdout)
 
     def test_dropped_paragraph(self):
         self.edit('"Three coins," he said. "Or 12, at night."\n\n', "")

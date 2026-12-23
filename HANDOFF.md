@@ -110,3 +110,16 @@ to read in a language they do not know.
 
 The predecessor's engine choice, model bake-off, term harvest and phrasebook were dropped: one model writes all
 editions, and a saying is a glossary row like any other.
+
+### 15. One release, and one record (plan 5)
+
+The predecessor kept each publication in three places and spent a lint on keeping them in step. With four
+editions that would be twelve, so the ledger is the only record and `sent/` holds the text. The unit is the release:
+`gate` looks at all editions at once, drafts are verified on every site before the first timer is set, and
+`record` refuses a different moment without `--late`.
+
+### 16. The label is true (plan 5)
+
+Sites changed their rules on AI text several times in 2026, and some show marked books lower. The plugin
+makes the author read the current rule and record a true label (`gate` blocks without one), and does not help to
+avoid detection: a hidden book or a lost account costs more than a lower place in a list.

@@ -113,6 +113,8 @@ too), hard rules that needed a rewrite, open questions, one at a time. Commit. S
 in a fresh session: «правки главы <N>».
 
 ## 6. Revisions
+A chapter on `publish/LEDGER.md` follows CONVENTIONS §15: readers of a live one get typos only.
+
 In a fresh session load only `bible/style.md`, the draft, the sheet's `In short`, `HARNESS.md`, and the
 `Voice` section of whoever speaks in the changed lines.
 - Rewrite what was asked and nothing around it. Offer one version, two when the note is about humour.

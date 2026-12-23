@@ -6,7 +6,7 @@ import os
 import re
 from pathlib import Path
 
-FRONTMATTER_RE = re.compile(r"\A---\n(.*?)\n---(?:\n|\Z)", re.S)
+FRONTMATTER_RE = re.compile(r"\A---\n(.*?)(?:(?<=\n)|\n)---(?:\n|\Z)", re.S)
 HEADING_RE = re.compile(r"^#+\s+(.*?)\s*$")
 IMAGE_RE = re.compile(r"^!\[([^\]\n]*)\]\(([^)\n]*)\)\s*$")
 BREAK_RE = re.compile(r"^(?:(?:\*\s*){3,}|(?:-\s*){3,})$")
