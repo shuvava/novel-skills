@@ -99,3 +99,14 @@ its answer is compared with the plan. It is the check aimed at the problem in §
 
 `reconcile` records which moves each card or lesson spent in a chapter, and `draft.py brief` hands that list to
 the next writer. With `New` in the scene row (§9) this is the guard against one fight written ten times.
+
+### 14. Paragraph for paragraph, and said back (plan 4)
+
+Four editions and no paid proofreader. One edition paragraph per source paragraph turns a dropped line, a
+drifting name and a stale passage into things `edition.py` can count. What it cannot count is meaning, and a
+reader who sees both texts tends to approve what looks right. So one fresh reader says the edition back in the
+book's language without seeing the original, and another compares the two. It also gives the author something
+to read in a language they do not know.
+
+The predecessor's engine choice, model bake-off, term harvest and phrasebook were dropped: one model writes all
+editions, and a saying is a glossary row like any other.

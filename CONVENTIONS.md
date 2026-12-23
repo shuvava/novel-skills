@@ -180,6 +180,7 @@ for the current book's names.
   books/<NN>/plan/          # this book's promises, lines, parts/arcs, chapters, scene rows, HARNESS.md
   books/<NN>/drafts/        # chapters: ch<NN>-<slug>.md
   books/<NN>/publish/       # publishing ledger
+  editions/<lang>/          # market sheet, glossary, <NN>/ch<NN>-<slug>.md (localize)
 ```
 
 A standalone book is a series of one: the same layout, one folder under `books/`. Each book records
