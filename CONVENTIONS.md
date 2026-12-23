@@ -179,7 +179,7 @@ for the current book's names.
   series/                   # series promise ledger, long lines, SERIES_ARC.md
   books/<NN>/plan/          # this book's promises, lines, parts/arcs, chapters, scene rows, HARNESS.md
   books/<NN>/drafts/        # chapters: ch<NN>-<slug>.md
-  books/<NN>/publish/       # publishing ledger
+  books/<NN>/publish/       # SITES.md, LEDGER.md, sent texts, exports (publish)
   editions/<lang>/          # market sheet, glossary, <NN>/ch<NN>-<slug>.md (localize)
 ```
 
@@ -309,3 +309,22 @@ predecessor: three chapters in one session cost about twice as much as three ses
 - **Several edits to one file go in one call.**
 - Readers whose answers are checked against the text (`voice`, `facts`, `prose`) may run on a cheaper model
   where the host allows it. Prose is written by the session's model.
+
+---
+
+## 15. Published text
+
+Readers remember what they read. `books/<NN>/publish/LEDGER.md` says what went out, per chapter and edition;
+`release.py status` prints it.
+
+| State | Meaning | What may change |
+|---|---|---|
+| **queued** | on a site's timer, the moment is ahead | anything, when the author asks; then upload again under the same moment |
+| **live** | the moment has passed | typos only: a misspelt word, punctuation, a word split or joined |
+
+- For a later chapter live text outranks the plan and the bible. A contradiction with it is `blocking`, and the new
+  chapter gives way.
+- One edition live makes the story fixed for all: the original and the other editions keep the same events.
+- **Only the author makes text public.** A skill prepares and asks. A scheduled run stops before publishing.
+- **How the text was made is said truthfully**, by whatever label the site has. No skill helps to hide it from a
+  site, its readers or a detector.

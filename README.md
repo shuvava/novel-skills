@@ -15,8 +15,8 @@ Design: [docs/superpowers/specs/2026-12-07-novel-skills-design.md](docs/superpow
 | `naturalize` | clumsy or machine-made sentences, meaning untouched | ready |
 | `reconcile` | final check, new facts into the bible by your word, continuity | ready |
 | `localize` | English, French and Spanish editions, checked by fresh readers | ready |
-| `publish` | one release on every site | next |
-| `cover`, `illustrate`, `refine-harness`, `brainstorm`, `bible-lint` | extras | planned |
+| `publish` | one release on every site, by your word | ready |
+| `cover`, `illustrate`, `refine-harness`, `brainstorm`, `bible-lint` | extras | next |
 
 Pattern cards live in a separate private library repo; this plugin holds no cards and no sample text.
 

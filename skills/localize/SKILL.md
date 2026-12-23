@@ -111,7 +111,7 @@ the one way they can read it.
   paragraphs**, then `prepare --refreeze`, `check`, and step 4.3 with `--blocks`. Refreezing first loses the list of
   what changed.
 - **A rendering:** put the new one in `target`, the old one in `avoid`; `check` of every chapter then names each
-  place to fix. For chapters readers have already seen, ask first.
+  place to fix. Chapters already live follow CONVENTIONS §15.
 - **The bible:** a changed fact changes the original chapter, and the editions follow it. A page turned from
   `variable` to `fixed` → compare its rows with the original.
 
