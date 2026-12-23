@@ -176,10 +176,12 @@ for the current book's names.
   SERIES.md                 # config (§2) + one-paragraph series premise
   bible/                    # world, cast, facts — shared by every book (tier: bible)
   bible/drafted/            # facts asserted by chapters, awaiting review
-  series/                   # series promise ledger, long lines, SERIES_ARC.md
+  series/                   # series promise ledger, long lines, SERIES_ARC.md, IDEAS.md (ideas are not facts)
   books/<NN>/plan/          # this book's promises, lines, parts/arcs, chapters, scene rows, HARNESS.md
   books/<NN>/drafts/        # chapters: ch<NN>-<slug>.md
   books/<NN>/publish/       # SITES.md, LEDGER.md, sent texts, exports (publish)
+  books/<NN>/cover/         # COVER.md, cover.jpg, cover-<lang>.jpg (cover)
+  illustration/             # STYLE.md, characters/, world/, refs/, <NN>/chNN.md, images/<NN>/ (illustrate)
   editions/<lang>/          # market sheet, glossary, <NN>/ch<NN>-<slug>.md (localize)
 ```
 
@@ -228,7 +230,7 @@ the shell wins over the file.
 
 | Key | Used by |
 |---|---|
-| `OPENROUTER_API_KEY` | `evals.py judge` — the non-Claude judges of `train-pattern`'s card test; `readers.py run` — outside `critics:` of the prose, if any |
+| `OPENROUTER_API_KEY` | `evals.py judge` — the non-Claude judges of `train-pattern`'s card test; `readers.py run` — outside `critics:` of the prose, if any; `image.py generate` — pictures |
 
 A new key is added to this table and to the plugin's root `.env.example`, never to a skill folder.
 

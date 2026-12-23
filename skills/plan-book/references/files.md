@@ -22,6 +22,8 @@ editions: [en, fr, es]      # localized editions, by language code (localize)
 chapter_words: 2000-3000    # checked on every draft
 naturalness: review         # review | auto-safe | off (naturalize)
 critics: [claude]           # readers of the prose; an OpenRouter model id adds an outside one
+pictures: planned           # planned: chapters with a `picture` cell | every (illustrate)
+image_autorun: false        # true: Claude may run agreed picture rounds, which cost money (illustrate)
 ```
 
 Fill `patterns` and `default_patterns` once, at the start of step 6: propose the whole list, get one yes. A `lesson/<name>` entry is
@@ -44,6 +46,13 @@ A rule page has three headings: what it does, **what it costs**, **what it canno
 Headings: Premise (one sentence) · Reader and genre · Hero (wants, what stands in the way) · Central
 conflict · Ending · Underneath (what the book asks) · Telling (point of view, tense, chapter size,
 length, serial or not) · Limits · Start state (sequels: where the last book left everyone).
+
+## series/SERIES_ARC.md and series/IDEAS.md
+
+`SERIES_ARC.md`: `## Destination` (what is true when the series ends), then a table with `book`, `start state`,
+`end state`. The end of one book is the start of the next. The next one or two books in detail, later ones a line
+each. What is planted in one book and paid in another is a row of `series/promises.md`.
+`IDEAS.md` belongs to `brainstorm`: candidates, never facts.
 
 ## promises.md and series/promises.md
 
@@ -82,6 +91,7 @@ page; the next book starts here).
 - `tension` 1–5; 4 and 5 are peaks.
 - `ending`: `closed`, or `cut: <the moment>`. The next row opens with its continuation.
 - Where the chapter must make the reader laugh, say so in `event`.
+- An optional last column `picture` names the moment to draw, where a chapter gets a picture. `publish` waits for it.
 
 ## scenes/arc-NN.md
 

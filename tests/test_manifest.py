@@ -10,7 +10,7 @@ class ManifestTest(unittest.TestCase):
     def test_plugin_manifest(self):
         m = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())
         self.assertEqual(m["name"], "novel")
-        self.assertEqual(m["version"], "0.5.0")
+        self.assertEqual(m["version"], "0.6.0")
 
     def test_marketplace_points_at_repo_root(self):
         m = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())
@@ -20,7 +20,8 @@ class ManifestTest(unittest.TestCase):
 
     def test_skill_names_the_scripts_folder(self):
         # Claude Code fills this in only inside a SKILL.md; the Bash tool has no such variable.
-        for name in ("train-pattern", "plan-book", "write-chapter", "reconcile", "naturalize", "localize", "publish"):
+        for name in ("train-pattern", "plan-book", "write-chapter", "reconcile", "naturalize", "localize", "publish",
+                     "refine-harness", "bible-lint", "cover", "illustrate"):
             text = (ROOT / f"skills/{name}/SKILL.md").read_text(encoding="utf-8")
             self.assertIn("${CLAUDE_PLUGIN_ROOT}/scripts", text)
 

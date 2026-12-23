@@ -50,7 +50,7 @@ that failed is named, never passed over.
    asks for nothing, write what the blurb says about it, or `rules checked <date>: none asked`.
 3. The author opens the accounts and the book pages themselves. Some sites approve a new book by hand: do it
    early, or the first release cannot be simultaneous.
-4. Blurb, title, tags and cover from `package.md`: show the text in the author's language, get a yes, put it up,
+4. Blurb, title and tags from `package.md`, the cover from `books/<NN>/cover/` (none → `cover`): show the text in the author's language, get a yes, put it up,
    read it back, note what was posted in `notes-<site>.md`. A blurb never tells what a reveal schedule still hides.
 
 ## 2. Gate

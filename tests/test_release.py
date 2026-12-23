@@ -5,7 +5,7 @@ from tests.test_edition import EditionCase
 AHEAD, LATER = "2100-01-01T16:00Z", "2100-01-04T16:00Z"  # a Friday and the next Monday
 
 
-class ReleaseTest(EditionCase):
+class ReleaseCase(EditionCase):
     def setUp(self):
         super().setUp()
         s = self.root / "SERIES.md"
@@ -32,6 +32,8 @@ class ReleaseTest(EditionCase):
             self.assertEqual(self.verify(lang).returncode, 0)
         return self.rel("record", "--chapter", ch, "--lang", lang, "--url", f"https://x.example/{lang}{ch}", "--at", at, *args)
 
+
+class ReleaseTest(ReleaseCase):
     def test_gate(self):
         r = self.rel("gate", "--chapter", "1")
         self.assertEqual((r.returncode, r.stdout), (0, "editions=2 blocked=0\n"))
