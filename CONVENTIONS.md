@@ -50,7 +50,9 @@ default_patterns:                          # the card used when a scene names on
   romance: romance/closeness-under-task
 ```
 
-Later skills add their own keys and document them where they are defined.
+`default_patterns` may name a tested request instead of a card: `humour: lesson/funny-scenes` is
+`<library>/lessons/funny-scenes.md`. Planning keys (`title`, `promise_gap`, `line_gap`, `flat_gap`) are in
+`skills/plan-book/references/files.md`. Later skills document their keys where they are defined.
 
 **Finding the library.** First hit wins: the `--library` argument → env `NOVEL_PATTERNS` →
 `patterns_library:` in `SERIES.md` at the cwd → the cwd itself, if it has both `cards/` and
@@ -182,7 +184,13 @@ for the current book's names.
 
 A standalone book is a series of one: the same layout, one folder under `books/`. Each book records
 the state it starts from (where the previous book left everyone) and the state it ends in.
-Planning details (what each file holds) are owned by `plan-book`.
+Planning details (what each file holds) are owned by `plan-book`; `scripts/plan.py init` creates the layout.
+
+**Fixed or variable.** The book is localized into several editions, so every page in `bible/` carries
+`localization: fixed | variable` from the moment it is created. Fixed in every edition: events, chapter
+order and numbering, the rules of magic, who the characters are, the ending. Variable: names, the look
+of a creature, food or ritual, the hero's origin and references. `plan.py check` reports a page
+without it.
 
 ---
 
@@ -267,3 +275,20 @@ body stays focused.
 **References** live in `skills/<name>/references/<topic>.md`, linked from the body with a one-line
 summary. SKILL.md → reference is the only chain; a reference never links to another reference (nested
 references get read only partly).
+
+---
+
+## 13. Character depth threshold
+
+**A character who is on the page more than fleetingly gets a page in `bible/characters/`**, built by
+`develop-character`. Above the threshold is anyone who has a line of dialogue, appears in two or more
+scenes, changes a scene's outcome, or is named and returns. Below it: the guard, the waiter, one
+appearance with no act.
+
+| Stage | A missing page for someone above the threshold |
+|---|---|
+| `plan-book` | `warning`: offer `develop-character` |
+| `write-chapter` | `blocking`: build the page before writing their scene |
+
+Depth is not exposition: the page is the planner's knowledge, and its reveal schedule decides what
+reaches the reader.

@@ -1,4 +1,5 @@
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -9,7 +10,7 @@ class ManifestTest(unittest.TestCase):
     def test_plugin_manifest(self):
         m = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())
         self.assertEqual(m["name"], "novel")
-        self.assertEqual(m["version"], "0.1.0")
+        self.assertEqual(m["version"], "0.2.0")
 
     def test_marketplace_points_at_repo_root(self):
         m = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())
@@ -19,8 +20,24 @@ class ManifestTest(unittest.TestCase):
 
     def test_skill_names_the_scripts_folder(self):
         # Claude Code fills this in only inside a SKILL.md; the Bash tool has no such variable.
-        text = (ROOT / "skills/train-pattern/SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("${CLAUDE_PLUGIN_ROOT}/scripts", text)
+        for name in ("train-pattern", "plan-book"):
+            text = (ROOT / f"skills/{name}/SKILL.md").read_text(encoding="utf-8")
+            self.assertIn("${CLAUDE_PLUGIN_ROOT}/scripts", text)
+
+    def test_skills_follow_the_shared_shape(self):
+        for path in sorted((ROOT / "skills").glob("*/SKILL.md")):
+            text = path.read_text(encoding="utf-8")
+            with self.subTest(path.parent.name):
+                self.assertIn(f"\nname: {path.parent.name}\n", text)
+                for part in ("Use when ONLY when", "Do NOT use", "## Mode", "## Inputs required", "## Persistent state"):
+                    self.assertIn(part, text)
+                for link in re.findall(r"\]\(([^)#:]+)\)", text):
+                    self.assertTrue((path.parent / link).is_file(), link)
+
+    def test_no_fanfic_leftovers(self):
+        for path in (ROOT / "skills").rglob("*.md"):
+            with self.subTest(path.name):
+                self.assertNotRegex(path.read_text(encoding="utf-8").lower(), r"canon|fanon|\bfic\b|fanfic|\[src:")
 
 
 if __name__ == "__main__":

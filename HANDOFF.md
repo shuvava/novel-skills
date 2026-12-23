@@ -64,3 +64,21 @@ book. One author's habits or another author's text must never ship with the plug
 The predecessor was not forked. Each skill is copied only after review, with a port note listing what
 was kept, rewritten or dropped and why (`docs/port-notes/`), so no fanfic assumption (canon tiers,
 source citations) leaks in unnoticed.
+
+### 8. Counted checks are scripts, judged checks are prompts (plan 2)
+
+"No sub-line vanishes for ten chapters" was the kind of rule the predecessor stated and nobody ran. In
+`plan.py check` it is a count, with a stable key, so a deliberate break is a recorded choice
+(`choices.md`) and everything else keeps being reported. The part checks, the conflict lint and the
+breaks reader need judgement and stay in `plan-book`.
+
+### 9. A repeated card must say what is new (plan 2)
+
+Scenes written from one card tend to share devices: in tests, fight after fight had the hero caught and
+breaking free. The planner sees the whole arc and the drafter sees one scene, so the difference is
+decided in the plan, in the scene's `New` field.
+
+### 10. A lesson can stand where a card would (plan 2)
+
+For funny scenes a short plain request beat every card in the author's blind reading. So a scene type
+may default to `lesson/<name>`; the planner and the drafter treat it like a card without layers.

@@ -4,7 +4,17 @@ Claude Code plugin (`novel`) for planning and writing an original novel series f
 interview-driven planning, scene pattern cards trained from example passages, chapter drafting with
 card checks, parallel localized editions (RU/EN/FR/ES) and simultaneous multi-site serial publishing.
 
-Status: design approved, build not started. Design: [docs/superpowers/specs/2026-12-07-novel-skills-design.md](docs/superpowers/specs/2026-12-07-novel-skills-design.md).
+Design: [docs/superpowers/specs/2026-12-07-novel-skills-design.md](docs/superpowers/specs/2026-12-07-novel-skills-design.md).
+
+| Skill | Does | State |
+|---|---|---|
+| `plan-book` | idea → promises, bible, lines, parts, chapters, scenes of the next arc | ready |
+| `develop-character` | creates or deepens one character, with a voice | ready |
+| `train-pattern` | turns an example passage into a scene card | ready |
+| `write-chapter`, `reconcile`, `naturalize` | chapters, checks, clean prose | next |
+| `localize` | English, French and Spanish editions | planned |
+| `publish` | one release on every site | planned |
+| `cover`, `illustrate`, `refine-harness`, `brainstorm`, `bible-lint` | extras | planned |
 
 Pattern cards live in a separate private library repo; this plugin holds no cards and no sample text.
 

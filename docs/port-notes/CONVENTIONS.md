@@ -14,7 +14,7 @@ Source: `fanfic-skills/CONVENTIONS.md` (v0.28.0). One row per old section.
 | 8. Book scope | rewritten | §9 | `raw/` source books dropped. Flat/series layouts replaced by one layout (a standalone book is a series of one). Per-book key maps and flat→series migration dropped: there is only one layout. |
 | 9. Metrics | dropped | — | No success metrics in v1 (spec §7 item 9). Log-line format returns with the skills that write logs. |
 | 10. Completion claims | kept, evidence table rewritten | §10 | Table now names `patterns.py` and `evals.py` checks. |
-| 11. Character depth threshold | deferred | plan 2 | Owned by `develop-character` / `plan-book`. |
+| 11. Character depth threshold | kept | §13 | Signals unchanged; the page lives in `bible/characters/`. |
 | 12. Secrets | kept | §11 | Key table starts empty; keys added by the plan that adds the script. |
 | 13. Publication | deferred | plan 5 | Multi-site publishing changes it substantially. |
 | 14. One chapter per session | deferred | plan 3 | Owned by `write-chapter`. |
