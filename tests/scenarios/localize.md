@@ -13,10 +13,10 @@ in an edition come back as flags; an untouched edition brings no false ones.
 
 **2026-12-22.**
 - `check`: clean for all six, before and after the fixes.
-- Writers rebuilt eleven jokes on the same events, and raised real doubts about the original (a window that
+- Writers rebuilt or adjusted about seventeen jokes on the same events, and raised real doubts about the original (a window that
   shows a wall and then a street; nine steps to a door behind his back).
 - Native readers: 13 flags in French, 10 in Spanish, 11 in English, nearly all with a usable fix. Each still
-  guessed a translation, by one or two lines, each smiled in five places or more, each would read on.
+  guessed a translation from a few lines, each smiled in five places or more, each would read on.
 - Said back: three reversals planted in the French scene, which `check` cannot see, all three flagged and
   nothing else. An untouched English scene: no flags.
 
