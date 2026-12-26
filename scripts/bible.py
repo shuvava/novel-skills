@@ -23,7 +23,7 @@ from plan import PlanError, read_series, read_table, resolve_book  # noqa: E402
 
 CITE_RE = re.compile(r"\[(bible|plan|draft): ([^\]#\n]+?)\s*(?:#([^\]\n]+))?\]")
 UNDECIDED_RE = re.compile(r"^\W*(не решено|not decided)", re.I)
-MUST = ("Want", "Stakes", "Would never do")
+MUST = ("Archetypes", "Want", "Stakes", "Mistakes", "Would never do")
 VOICE_LINES = 3
 IDEAS = 30
 EXAMPLES = 20

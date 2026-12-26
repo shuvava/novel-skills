@@ -34,6 +34,16 @@ What they can lose or gain in this book, not through the hero.
 ## Character
 Strength, weakness, and the contradiction between them, each shown by something they do.
 
+## Archetypes
+Main: the type that explains most of what they do. Second: a type that gets in its way. Then the event
+that could swap them. Take both from the bible's list, if it has one; otherwise name them in a few words.
+
+## Mistakes
+- **Clever at / not clever at:** people, numbers, fighting, craft. A plain fool is allowed.
+- **Stops thinking when:** what presses them: anger, shame, hunger, haste, someone's eyes on them.
+- **Then does:** one habitual mistake, the same strength used in the wrong place.
+- **Doesn't know about themselves:** what others see.
+
 ## Looks and habits
 Two or three things others notice. Not a list of features.
 
@@ -69,6 +79,11 @@ address the hero. Then approved lines:
 
 `localization`: names, origin and references may be `variable`. What the character does, wants and
 becomes is the same in every edition.
+
+`Archetypes` and `Mistakes` are required on every page, minor characters included. A mistake must come from
+who they are, not from what the plot needs: the reader should think "you fool, not like that", never "why
+would anyone do this". Someone clever needs strong pressure and one line from inside their head; a fool
+needs neither, but must be a fool from the first scene. Every mistake costs something.
 
 `age` is required: a number or «около 40». The romance rules apply to adults only (18 or older).
 If it is not stated, ask.
