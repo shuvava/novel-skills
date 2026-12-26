@@ -16,10 +16,14 @@ name: Anna
 localization: fixed
 age: 30
 ---
+## Archetypes
+The guard; under it, the gambler.
 ## Want
 A boat.
 ## Stakes
 Her name.
+## Mistakes
+Bets when laughed at.
 ## Would never do
 Lie.
 ## Voice
