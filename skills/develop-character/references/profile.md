@@ -37,6 +37,8 @@ Strength, weakness, and the contradiction between them, each shown by something 
 ## Archetypes
 Main: the type that explains most of what they do. Second: a type that gets in its way. Then the event
 that could swap them. Take both from the bible's list, if it has one; otherwise name them in a few words.
+Craft, if they have one, is chosen apart: the type says why they act, the craft what they can do. Say what
+habit and what temptation it gave them.
 
 ## Mistakes
 - **Clever at / not clever at:** people, numbers, fighting, craft. A plain fool is allowed.
