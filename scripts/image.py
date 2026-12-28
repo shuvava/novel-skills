@@ -9,7 +9,7 @@
 
 Prompts live in Markdown files as ```prompt blocks, approved looks as ```locked-full and ```locked-short
 blocks. `check` measures the prompt and finds each sheet's block in it word for word: a paraphrased face is
-another face. `generate` spends the author's money on OpenRouter (OPENROUTER_API_KEY, CONVENTIONS §11).
+another face. In a `picture_look: film` series it also names words that give a drawing. `generate` spends the author's money on OpenRouter (OPENROUTER_API_KEY, CONVENTIONS §11).
 Exit 0 = fine, 1 = findings or a failed request, 2 = refused or cannot run. Run from the series root.
 """
 
@@ -30,25 +30,34 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from chapter import BREAK_RE, FRONTMATTER_RE, IMAGE_RE, plain  # noqa: E402
 from envfile import load_env  # noqa: E402
-from plan import PlanError  # noqa: E402
+from plan import PlanError, read_series  # noqa: E402
 from release import Book, queued  # noqa: E402
 
 API = "https://openrouter.ai/api/v1/images"
 TRANSIENT = {429, 500, 502, 503, 504, 520, 522, 524}  # pass on a plain retry, and are not billed
 
 # id prefix: (hard limit, its unit, words after which details get lost, reference images, name).
-# Collected 2026-09-21 from vendor pages; the word counts are our judgement. Longest prefix wins.
+# Collected 2026-09-21 from vendor pages; the word counts are our judgement.
+# Nano Banana 3, FLUX 3, Muse, MAI and Seedream 5.5 added 2026-12-28. Longest prefix wins.
 MODELS = {
     "google/gemini-2.5-flash-image": (32768, "tokens", 300, 3, "Nano Banana"),
     "google/gemini-3-pro-image": (65536, "tokens", 500, 14, "Nano Banana Pro"),
+    "google/gemini-nano-banana-3": (131072, "tokens", 500, 14, "Nano Banana 3"),
     "google/gemini-3.1-flash-image": (65536, "tokens", 500, 14, "Nano Banana 2"),
     "openai/gpt-image": (32000, "chars", 500, 16, "GPT Image"),
     "black-forest-labs/flux.2": (32000, "tokens", 250, 8, "FLUX.2"),
+    "black-forest-labs/flux-3": (32000, "tokens", 250, 10, "FLUX 3"),  # no published limit: FLUX.2's
+    "meta/muse-image": (32000, "tokens", 300, 10, "Muse Image"),  # no published limit: a guess
+    "microsoft/mai-image": (32000, "tokens", 300, 5, "MAI Image"),  # no published limit: a guess
+    "bytedance-seed/seedream-5-5": (600, "words", 300, 10, "Seedream 5.5"),
     "bytedance-seed/seedream": (600, "words", 300, 14, "Seedream"),
     "qwen/qwen-image": (800, "chars", 120, 4, "Qwen-Image"),
     "recraft/recraft-v3": (1000, "chars", 150, 1, "Recraft V3"),
     "recraft/recraft-v4": (10000, "chars", 300, 1, "Recraft V4"),
 }
+# Words that turn a photograph into a drawing or a render. Only in what the prompt asks for, not in `AVOID:`.
+DRAWN = re.compile(r"\b(anime|manga|cartoon|comic[- ]book|illustrat\w*|cel[- ]shad\w*|concept art|digital (?:art|painting)"
+                   r"|watercolou?r|line ?art|unreal engine|octane|3d render\w*|masterpiece|8k)\b", re.I)
 FENCE = re.compile(r"^```([\w-]+)[ \t]*([^\n]*)\n(.*?)^```[ \t]*$", re.M | re.S)
 
 
@@ -97,6 +106,14 @@ def cmd_check(a) -> int:
         problems.append(f"references  labels {labels} do not run from 1 without gaps")
     if len(labels) > refs:
         problems.append(f"references  {len(labels)} labelled, the model takes {refs}")
+    look = read_series(Path(".")).get("picture_look") if Path("SERIES.md").is_file() else None
+    if look == "film" and not text.startswith("Edit "):
+        asked = re.sub(r"^AVOID:.*?(?=^[A-Z]+:|\Z)", "", text, flags=re.M | re.S)
+        drawn = sorted({w.lower() for w in DRAWN.findall(asked)})
+        if drawn:
+            problems.append(f"not a film  {', '.join(drawn)}: these words give a drawing or a render (film.md)")
+        if not re.search(r"photo|live-action", asked, re.I):
+            problems.append("not a film  the prompt never says it is a photograph or a live-action still (film.md)")
     flat = " ".join(text.split())
     for sheet in a.sheet:
         blocks = {k: [" ".join(b.split()) for _, b in fenced(sheet, k)] for k in ("locked-full", "locked-short")}
@@ -157,6 +174,8 @@ def cmd_generate(a) -> int:
         body = {"model": model, "prompt": text, "aspect_ratio": a.aspect_ratio, "resolution": a.resolution}
         if a.seed is not None:
             body["seed"] = a.seed
+        if a.quality:
+            body["quality"] = a.quality
         if a.dry_run:
             print(json.dumps({**body, "input_references": [str(r) for r in a.ref]}, ensure_ascii=False, indent=1))
             continue
@@ -261,6 +280,7 @@ def main(argv: list[str]) -> int:
     g.add_argument("--ref", nargs="*", type=Path, default=[], help="in the order of the Image N labels")
     g.add_argument("--aspect-ratio", default="3:2")
     g.add_argument("--resolution", default="1K")
+    g.add_argument("--quality", help="only for a model that lists it: low, medium, high, max (the price follows)")
     g.add_argument("--seed", type=int, help="only for a model that lists it")
     g.add_argument("--dry-run", action="store_true")
     g.set_defaults(run=cmd_generate)

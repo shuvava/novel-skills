@@ -59,6 +59,20 @@ class CheckTest(ImageCase):
         self.assertIn("do not run from 1", out)
         self.assertEqual(self.check(model="nobody/none").returncode, 2)
 
+    def test_film_series_refuses_drawing_words(self):
+        film = "SHOT: a wide shot.\nStyle: a photorealistic still from a live-action film.\nAVOID: anime, illustration.\n"
+        cases = ((film, 0), (film.replace("a wide shot", "a wide shot, concept art"), 1), ("SHOT: a wide shot.\n", 1),
+                 ("Edit Image 1. A blue door.\n", 0))
+        for look, codes in (("film", [c for _, c in cases]), ("drawn", [0] * len(cases))):
+            s = self.root / "SERIES.md"
+            text = s.read_text()
+            s.write_text(text.replace("title:", f"picture_look: {look}\ntitle:", 1))
+            for (body, _), code in zip(cases, codes):
+                self.prompt.write_text(f"```prompt\n{body}```\n")
+                r = self.check()
+                self.assertEqual(r.returncode, code, (look, body, r.stdout))
+            s.write_text(text)
+
     def test_block_by_label_and_by_position(self):
         self.prompt.write_text("```prompt 2\nfirst\n```\n```prompt\nsecond\n```\n")
         self.assertEqual(image.prompt_of(self.prompt, "2"), "first")
@@ -130,11 +144,12 @@ class GenerateTest(ImageCase):
 
     def test_saves_and_never_overwrites(self):
         good = {"data": [{"b64_json": base64.b64encode(b"img").decode(), "media_type": "image/jpeg"}], "usage": {"cost": 0.07}}
-        args = ("--ref", str(self.png), "--name", "ch01-r1")
+        args = ("--ref", str(self.png), "--name", "ch01-r1", "--quality", "medium")
         code, out, sent = self.run_it(*args, answer=good)
         self.assertEqual((code, (self.art / "new/ch01-r1.jpg").read_bytes()), (0, b"img"))
         self.assertIn("$0.07", out)
         self.assertEqual(len(json.loads(sent.call_args[0][0].data)["input_references"]), 1)
+        self.assertEqual(json.loads(sent.call_args[0][0].data)["quality"], "medium")
         code, _, sent = self.run_it(*args, answer=good)
         self.assertEqual((code, sent.called), (2, False))
 

@@ -20,3 +20,6 @@ ImageMagick 6. Not tried: an SVG emblem, ImageMagick 7.
 
 **Not tested:** `image.py generate` against the real service (the tests use a stand-in), a whole path from style to a
 placed picture, and learning from a real author's edits.
+
+**2026-12-28**, `picture_look: film`: the word check and the sizes for three models were tried on a casting prompt.
+**Not tested:** any generated picture, and a fresh agent working from `film.md`.

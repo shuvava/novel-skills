@@ -3,8 +3,8 @@ name: illustrate
 description: >
   Use when ONLY when the author wants pictures inside the book, or the look of a character or the drawing style
   settled: "illustrate chapter 5", "picture for this scene", "character sheet for X", "the drawing style of the
-  book", «иллюстрация к главе», «нарисуй эту сцену», «как выглядит героиня на картинках», «стиль иллюстраций»,
-  «промпт для картинки». Do NOT use for the book's cover — that's cover. Do NOT use to change who a character is —
+  book", "make the pictures look like a film", «иллюстрация к главе», «нарисуй эту сцену», «как выглядит героиня на
+  картинках», «стиль иллюстраций», «кадр как из фильма», «реалистичные иллюстрации», «промпт для картинки». Do NOT use for the book's cover — that's cover. Do NOT use to change who a character is —
   that's develop-character.
 ---
 
@@ -14,10 +14,12 @@ description: >
 Inline. The author approves the style, each face and each picture by looking.
 
 ## Inputs required
-- `illustration/`, where it exists; `SERIES.md` (`pictures`, `image_autorun`); the chapter's row and text.
+- `illustration/`, where it exists; `SERIES.md` (`picture_look`, `pictures`, `image_autorun`); the chapter's row and
+  text.
 - `bible/characters/<name>.md` and the pages of the places in the shot.
 - [files.md](references/files.md) before creating a file; [pitfalls.md](references/pitfalls.md) at the steps that name
   its lists, every time; [generation.md](references/generation.md) before the first round and for a new model.
+- **With `picture_look: film`: [film.md](references/film.md)**, before anything is written.
 
 ## Skip-if-loaded
 Bible pages and locked sheets. Never `pitfalls.md`: lists run from memory lose items.
@@ -45,12 +47,19 @@ order**, with the approved picture attached. So what never changes is locked and
 made for a picture is marked `[visual: <date>]` and stays here. If the author wants it true in the story, it goes to the
 character's page by their word.
 
+**Film or drawing** is `picture_look` in `SERIES.md`, one for the series:
+- `film`: photorealistic frames, as if from a live-action film. Read `film.md`; where it differs from this page, it wins.
+- `drawn`: any drawn or painted medium.
+- No such line → ask once, before the style, and write the answer there. Changing it later makes every sheet a new
+  version: a drawn sheet attached to a film prompt gives a drawing.
+
 **Where to start:** no locked style → step 1, even if a chapter was asked for; say why in one line. Someone
 recognisable without a sheet → step 2. Otherwise step 3.
 
 ## 1. Style
 1. Three directions, a line each and why it suits this book; recommend one. If the author names a work they like, turn
-   it into traits: line, colour, light, faces, backgrounds. **Never a title or an artist's name in a prompt.**
+   it into traits: line, colour, light, faces, backgrounds (film: grade, lens, light, dirt). **Never a title or an
+   artist's name in a prompt.**
 2. Write `locked-full`, `locked-short` and a test prompt: a neutral scene, one unnamed figure. No subject in the style:
    a style that mentions swords puts a sword in every picture.
 3. Choose the model by comparing: the same test prompt on two or three, prices from `generation.md` first, with the
@@ -62,6 +71,7 @@ recognisable without a sheet → step 2. Otherwise step 3.
    with your recommendation. **Height against everyone already locked is always asked.**
 2. Write both blocks and go through list **I** (a world element: **I10–I13** and **W**).
 3. The sheet: four views of one person, plain background. Attach the first locked sheet as a style reference only.
+   Film: the casting photo comes first.
 4. Rounds until the author says yes. Save the picture to `refs/<name>-v<N>.png`.
 
 `world/era.md` says what this world does not have, item by item («no zippers, no phones, no ballpoint pens»). It goes
@@ -73,7 +83,8 @@ into every `AVOID:`. Make it at the first anachronism.
    turn to anyone scrolling past: say what it spoils.
 2. Read the chapter for the place: who sits, who stands, what is on the table, what light.
 3. Write the prompt in the order in `files.md`. Locked blocks are pasted, never adjusted. Go through list **S**.
-4. `python3 "<scripts>/image.py" check illustration/<NN>/ch<NN>.md --model <id> --sheet <every sheet used>`. Too long →
+4. `python3 "<scripts>/image.py" check illustration/<NN>/ch<NN>.md --model <id> --sheet <every sheet used>`.
+   In a film series it also finds words that turn a photo into a drawing. Too long →
    cut scene adjectives, then background, then a minor person to `locked-short`, then drop someone. **Never cut a
    locked block, a position or a line of `AVOID:`.**
 5. Generate as `ch<NN>-r1` (`generation.md`: who runs it, what it costs), and review.
@@ -91,6 +102,7 @@ everything; a second hero in the crowd is yours to find.
 |---|---|
 | wrong pose, place, size, a modern thing | a new round with a better `SHOT:` or `SCENE:` |
 | wrong hair, face, colour | an edit of the picture, with the sheet attached |
+| looks painted, waxy or posed, in a film series | the table at the end of `film.md` |
 | an extra hand, a floating thing | an edit, once the author likes the composition |
 
 **Once they like the composition, stop generating**: one labelled edit per defect, in the order of list **E**. Three
