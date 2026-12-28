@@ -40,7 +40,7 @@ Each line cost the predecessor at least one paid round. Name the id in the round
 - **S10** Adults or writing in the shot → the full era block, never the short one.
 - **S11** «Small in the distance» gives a dwarf. Say where they stand, and «normal human scale».
 - **S12** Choose a camera that has the main thing in the frame.
-- **S13** Others have «ordinary, simply drawn faces, not resembling Leya or Mark», a number and a place. «Blurred» gives
+- **S13** Others have «ordinary faces (drawn: simply drawn), not resembling Leya or Mark», a number and a place. «Blurred» gives
   faceless dolls.
 - **S14** Ban doubles: «anyone else with Mark's face», «no other black-haired man».
 - **S15** Someone planted for later is small and does only what the text says.

@@ -59,6 +59,20 @@ class CheckTest(ImageCase):
         self.assertIn("do not run from 1", out)
         self.assertEqual(self.check(model="nobody/none").returncode, 2)
 
+    def test_film_series_refuses_drawing_words(self):
+        film = "SHOT: a wide shot.\nStyle: a photorealistic still from a live-action film.\nAVOID: anime, illustration.\n"
+        cases = ((film, 0), (film.replace("a wide shot", "a wide shot, concept art"), 1), ("SHOT: a wide shot.\n", 1),
+                 ("Edit Image 1. A blue door.\n", 0))
+        for look, codes in (("film", [c for _, c in cases]), ("drawn", [0] * len(cases))):
+            s = self.root / "SERIES.md"
+            text = s.read_text()
+            s.write_text(text.replace("title:", f"picture_look: {look}\ntitle:", 1))
+            for (body, _), code in zip(cases, codes):
+                self.prompt.write_text(f"```prompt\n{body}```\n")
+                r = self.check()
+                self.assertEqual(r.returncode, code, (look, body, r.stdout))
+            s.write_text(text)
+
     def test_block_by_label_and_by_position(self):
         self.prompt.write_text("```prompt 2\nfirst\n```\n```prompt\nsecond\n```\n")
         self.assertEqual(image.prompt_of(self.prompt, "2"), "first")

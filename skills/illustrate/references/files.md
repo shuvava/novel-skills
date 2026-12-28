@@ -9,8 +9,9 @@ Blocks are in English, everything else in `book_language`. `name` in prompts is 
 ---
 status: draft            # draft | locked
 version: 1
+medium: drawn            # film | drawn, the same as `picture_look` in SERIES.md
 model:                   # chosen by comparing
-aspect_ratio: "3:2"
+aspect_ratio: "3:2"      # film: "16:9" or "21:9"; pass it to every generate
 resolution: 2K
 ---
 # Style
@@ -34,6 +35,8 @@ AVOID: text, watermark, signature.
 | # | date | model | what the author said | what changed |
 |---|---|---|---|---|
 ````
+
+The blocks above are for `drawn`. A film's style block, casting photo and shot are in [film.md](film.md).
 
 ## characters/<name>-v<N>.md and world/<name>-v<N>.md
 

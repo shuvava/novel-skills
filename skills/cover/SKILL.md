@@ -52,6 +52,7 @@ now on the sites in `SITES.md`, say what they share, then offer three with your 
 text, and look at it alone first.
 
 **Painted art.** A ```` ```prompt ```` block in `COVER.md`: the locked style, locked people if any, then:
+- `picture_look: film` in `SERIES.md` → a frame from the same film: [film.md](../illustrate/references/film.md);
 - one figure or thing, one feeling. Not a scene that needs the book to be understood; no turn of the plot given away;
 - `--aspect-ratio 2:3`, the subject in the middle, the top third and the bottom tenth calm for the text;
 - posture in plain words («stands»), and its opposites in `AVOID:`, with «text, letters, title, logo, watermark».

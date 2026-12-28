@@ -22,6 +22,7 @@ editions: [en, fr, es]      # localized editions, by language code (localize)
 chapter_words: 2000-3000    # checked on every draft
 naturalness: review         # review | auto-safe | off (naturalize)
 critics: [claude]           # readers of the prose; an OpenRouter model id adds an outside one
+picture_look: film          # film: frames as from a live-action film | drawn (illustrate)
 pictures: planned           # planned: chapters with a `picture` cell | every (illustrate)
 image_autorun: false        # true: Claude may run agreed picture rounds, which cost money (illustrate)
 ```

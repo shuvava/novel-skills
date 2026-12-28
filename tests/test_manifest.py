@@ -10,7 +10,7 @@ class ManifestTest(unittest.TestCase):
     def test_plugin_manifest(self):
         m = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())
         self.assertEqual(m["name"], "novel")
-        self.assertEqual(m["version"], "0.7.0")
+        self.assertEqual(m["version"], "0.8.0")
 
     def test_marketplace_points_at_repo_root(self):
         m = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())

@@ -18,7 +18,7 @@ Design: [docs/superpowers/specs/2026-12-07-novel-skills-design.md](docs/superpow
 | `publish` | one release on every site, by your word | ready |
 | `brainstorm` | many ideas, most of them killed, before a plan | ready |
 | `cover` | a cover for each edition; the text is set with a real font | ready |
-| `illustrate` | chapter pictures with the same faces and one style | ready |
+| `illustrate` | chapter pictures with the same faces and one style: frames as from a film, or drawings | ready |
 | `refine-harness` | rules learned from your edits, by your word | ready |
 | `bible-lint` | what in the bible contradicts, is missing or will hurt later | ready |
 
