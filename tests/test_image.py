@@ -144,11 +144,12 @@ class GenerateTest(ImageCase):
 
     def test_saves_and_never_overwrites(self):
         good = {"data": [{"b64_json": base64.b64encode(b"img").decode(), "media_type": "image/jpeg"}], "usage": {"cost": 0.07}}
-        args = ("--ref", str(self.png), "--name", "ch01-r1")
+        args = ("--ref", str(self.png), "--name", "ch01-r1", "--quality", "medium")
         code, out, sent = self.run_it(*args, answer=good)
         self.assertEqual((code, (self.art / "new/ch01-r1.jpg").read_bytes()), (0, b"img"))
         self.assertIn("$0.07", out)
         self.assertEqual(len(json.loads(sent.call_args[0][0].data)["input_references"]), 1)
+        self.assertEqual(json.loads(sent.call_args[0][0].data)["quality"], "medium")
         code, _, sent = self.run_it(*args, answer=good)
         self.assertEqual((code, sent.called), (2, False))
 

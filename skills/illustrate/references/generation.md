@@ -31,8 +31,8 @@ broken connection the script does not retry, since the picture may have been pai
 ## Choosing a model
 
 Lineups and prices change monthly. **Look up today's** list and prices (`https://openrouter.ai/api/v1/images/models`,
-and `…/models/<id>/endpoints` for one) before proposing a table; `image.py models` holds limits collected on 2026-09-21, the two
-newest families on 2026-12-28.
+and `…/models/<id>/endpoints` for one) before proposing a table; `image.py models` holds limits collected on 2026-09-21, the
+newer families on 2026-12-28.
 
 - **Past the hard limit** a prompt is refused or its tail silently cut: the style goes first, being last.
   `context_length` on OpenRouter is not that limit.
@@ -48,13 +48,18 @@ There is no field for a negative prompt: exclusions are the `AVOID:` line, as sh
 exception:** its maker says «no people» tends to draw people. For FLUX leave `AVOID:` out and say what is there instead:
 «bare skin texture, matte cloth, an empty road».
 
-**For `picture_look: film`** compare at least these, on the hero's casting photo and on one scene with two people. What
-reviews said in December 2026; look again, it ages in weeks:
+**For `picture_look: film`** compare the first three, on the hero's casting photo and on one scene with two people.
+Collected 2026-12-28; look again, it ages in weeks. «Realism» is the place among 20 models in blind votes on photorealism
+(budgetpixel.com/arena/leaderboard/photorealism); from the 1st to the 11th the gap is small.
 
-| Model | Why try it | Watch |
-|---|---|---|
-| Nano Banana 3, `google/gemini-nano-banana-3` | looked most like a real photo in a blind review; 14 references; about $0.05 at 2K | the face drifts more than with GPT Image |
-| GPT Image 2.6, `openai/gpt-image-2.6-sunburst` | kept a face from a reference best in the same review; 16 references | smoother pictures; price depends on quality |
-| FLUX 3.1, `black-forest-labs/flux-3-1-image` | from about $0.01, good for many casting faces | no `AVOID:`; 10 references |
+| Model | Realism | Price | References | Note |
+|---|---|---|---|---|
+| Nano Banana 3, `google/gemini-nano-banana-3` | 4 | about $0.05 at 2K | 14 | most like a real photo in one review, where GPT Image kept a face better |
+| GPT Image 2.6, `openai/gpt-image-2.6-sunburst` | 3 | about $0.04 at `--quality medium`, $0.21 at `max` | 16 | always give `--quality` |
+| Muse Image 2, `meta/muse-image-2` | 5, few votes yet | $0.01 | 10 | cheap enough for many casting faces |
+| Seedream 5.5, `bytedance-seed/seedream-5-5` | 7 | from $0.02 | 10 | its maker says long chains of edits do not drift |
+| MAI Image 2.7, `microsoft/mai-image-2.7` | 8 | about $0.035 | 5 | no 21:9 |
+| FLUX 3.1, `black-forest-labs/flux-3-1-image` | 11 | from $0.01 | 10 | no `AVOID:` |
 
-The first two rows rest on one review (ppl.studio): nothing here has been tried on this plugin's prompts yet.
+Nano Banana 2, the predecessor's choice, is no longer among the first 20. Nothing here has been tried on this plugin's
+prompts yet.

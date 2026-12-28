@@ -38,7 +38,7 @@ TRANSIENT = {429, 500, 502, 503, 504, 520, 522, 524}  # pass on a plain retry, a
 
 # id prefix: (hard limit, its unit, words after which details get lost, reference images, name).
 # Collected 2026-09-21 from vendor pages; the word counts are our judgement.
-# Nano Banana 3 and FLUX 3 added 2026-12-28. Longest prefix wins.
+# Nano Banana 3, FLUX 3, Muse, MAI and Seedream 5.5 added 2026-12-28. Longest prefix wins.
 MODELS = {
     "google/gemini-2.5-flash-image": (32768, "tokens", 300, 3, "Nano Banana"),
     "google/gemini-3-pro-image": (65536, "tokens", 500, 14, "Nano Banana Pro"),
@@ -47,6 +47,9 @@ MODELS = {
     "openai/gpt-image": (32000, "chars", 500, 16, "GPT Image"),
     "black-forest-labs/flux.2": (32000, "tokens", 250, 8, "FLUX.2"),
     "black-forest-labs/flux-3": (32000, "tokens", 250, 10, "FLUX 3"),  # no published limit: FLUX.2's
+    "meta/muse-image": (32000, "tokens", 300, 10, "Muse Image"),  # no published limit: a guess
+    "microsoft/mai-image": (32000, "tokens", 300, 5, "MAI Image"),  # no published limit: a guess
+    "bytedance-seed/seedream-5-5": (600, "words", 300, 10, "Seedream 5.5"),
     "bytedance-seed/seedream": (600, "words", 300, 14, "Seedream"),
     "qwen/qwen-image": (800, "chars", 120, 4, "Qwen-Image"),
     "recraft/recraft-v3": (1000, "chars", 150, 1, "Recraft V3"),
@@ -171,6 +174,8 @@ def cmd_generate(a) -> int:
         body = {"model": model, "prompt": text, "aspect_ratio": a.aspect_ratio, "resolution": a.resolution}
         if a.seed is not None:
             body["seed"] = a.seed
+        if a.quality:
+            body["quality"] = a.quality
         if a.dry_run:
             print(json.dumps({**body, "input_references": [str(r) for r in a.ref]}, ensure_ascii=False, indent=1))
             continue
@@ -275,6 +280,7 @@ def main(argv: list[str]) -> int:
     g.add_argument("--ref", nargs="*", type=Path, default=[], help="in the order of the Image N labels")
     g.add_argument("--aspect-ratio", default="3:2")
     g.add_argument("--resolution", default="1K")
+    g.add_argument("--quality", help="only for a model that lists it: low, medium, high, max (the price follows)")
     g.add_argument("--seed", type=int, help="only for a model that lists it")
     g.add_argument("--dry-run", action="store_true")
     g.set_defaults(run=cmd_generate)
