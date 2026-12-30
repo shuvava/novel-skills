@@ -11,11 +11,27 @@ Each line cost the predecessor at least one paid round. Name the id in the round
 - **I6** A comparison is taken literally: for eyes «like mother-of-pearl» name the property, «shifting rainbow colours».
 - **I7** «A tiny scar» comes out large. Leave barely visible things out.
 - **I8** Use the model's own words for hair and cut: «sidelocks», «blunt fringe».
-- **I9** Under 18: ordinary clothes, neutral pose and framing, no stress on the body. Never anything sexual.
 - **I10** Clothes name what a model would guess: sleeves, how it closes, what is over what, neck, cuffs.
 - **I11** A uniform for men and women shares colour and details, not the cut.
 - **I12** What a picture adds and nobody asked for (laces, a belt) goes into the block, or it changes every time.
 - **I13** A changed draft block is changed in every file it was pasted into: `check` with every sheet.
+
+## B — a body sheet
+
+A body sheet exists so a character can be re-clothed, injured, or undressed without losing identity. The
+body is what stays; the costume and the mood change.
+
+- **B1** Reuse the face from the wardrobe sheet: the wardrobe sheet's face close-up panel is the same face.
+  If they drift, fix the body, not the wardrobe.
+- **B2** Minimal covering is era-correct, not modern. "Shorts" gives elastic and zippers. Name the cloth
+  («undyed linen loincloth», «simple linen bandeau and short wrap»); add the era block to `AVOID:`.
+- **B3** Same scale and same even light as the wardrobe sheet. Otherwise the model resizes the character.
+- **B4** Back view is for the body sheet; the wardrobe sheet keeps the face close-up as its fourth panel.
+  The face is locked in the casting photo or the wardrobe; the body sheet's job is build and posture.
+- **B5** Skin texture on the body sheet is the same lighting test as the casting photo. After two edits
+  compare with `E6`; smooth skin on the body means smooth skin everywhere.
+- **B6** The body sheet's `locked-full` has no `clothes` line. What covers the body in the picture is named
+  in the `prompt` block, not in `locked-full`; otherwise it follows the character into scenes.
 
 ## W — the world
 - **W1** Read what the bible says of a place before inventing its furniture.

@@ -34,6 +34,11 @@ Style: a photorealistic still from a live-action film, <stock>, <grade>, natural
    face, no styling. Three to four different faces from the same block, so the author picks a person, not a prompt.
 2. Then the four-view sheet, with the chosen photo attached as `Image 1`. Approved → both go to `refs/`:
    `<name>-v<N>-face.png` and `<name>-v<N>.png`. Close shots attach the face, full figures the sheet.
+3. **Body sheet**, only if a scene needs it: same person, era-appropriate minimal covering
+   («undyed linen loincloth», «simple linen bandeau and short linen wrap»), front + three-quarter + side +
+   **back** view, full body, even light, same scale as the wardrobe sheet. Locked → `refs/<name>-v<N>-body.png`.
+   Reused for: costume changes, wounds, states of undress, swim. Not attached for the average clothed shot
+   — the wardrobe sheet carries costume details.
 
 What the block says instead of what a drawing would need:
 
@@ -54,12 +59,6 @@ CHARACTER: <locked-full>
 <style, locked-short>
 AVOID: make-up, retouched skin, studio glamour, text, other people.
 ```
-
-**Children and teenagers** look exactly their age: a child's proportions, a child's face, everyday covering clothes, a
-neutral or story emotion. I9 is strict here, and stricter than in a drawing. An injury on a child is shown by a bandage,
-dirt or a face, not by an open wound. Some services refuse realistic children: try the youngest hero on the model
-**before** choosing it. A refusal is not argued with and not worded around; change the shot or the model, or tell the
-author.
 
 ## A scene: choose the shot as a director
 

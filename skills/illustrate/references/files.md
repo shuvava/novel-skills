@@ -81,6 +81,76 @@ A torn shirt or a wound is the scene's. A new version is for what stays: a scar,
 Two people who will stand together also get `refs/height-<a>-<b>.png`: both front views on one ground line, scaled to
 their heights (S17).
 
+## characters/<name>-v<N>-body.md
+
+A second sheet for the same character, used when a scene needs the body without the wardrobe (a costume change,
+an injury, a wound, a state of undress, a swim). The face is reused from the wardrobe sheet's face close-up
+panel — do not regenerate it.
+
+````markdown
+---
+name: Лея
+prompt_name: Leya
+status: draft
+from: b01/ch03           # the first chapter this look is true for
+to:                      # set when the next version is made
+reference:               # illustration/refs/Leya-v1-body.png once approved
+---
+# Лея, тело, облик 1
+
+| feature | value | source |
+|---|---|---|
+| age as drawn | 27 | [bible: characters/leya.md] |
+| build | slim, narrow shoulders | [visual: 2027-01-10] |
+
+```locked-full
+Leya: <marks that identify her at a thumbnail>, <age, build>, <face>, <hair>, <eyes>, <skin>.
+```
+
+```locked-short
+Leya: <three marks>, <age>, <build>.
+```
+
+```prompt
+SHOT: Character body reference sheet of one adult person on a plain light-grey background: full body front
+view, three-quarter view, side profile, and back view, all at the same scale; A-pose, arms slightly away
+from the body, feet visible; <era-appropriate minimal covering, named in cloth not in modern cut>; neutral
+expression, even soft daylight, no shadows on the wall.
+CHARACTER: <locked-full>
+<style, locked-full>
+AVOID: text, labels, other people, props, modern clothing (no elastic, no zippers, no synthetic weave),
+make-up, retouched skin, studio glamour, bodybuilder pose, looking into the camera, <era block>.
+```
+
+## Rounds
+| # | date | model | what the author said | what changed |
+|---|---|---|---|---|
+````
+
+The body sheet's `locked-full` has no `clothes` line and no `usual thing` — those live in the wardrobe
+sheet. What covers the body in the picture is named in `SHOT:` (era-appropriate, named in cloth), with the
+era block in `AVOID:` to keep modern cuts out. That way the body layer never drags a costume into a scene
+it was not chosen for.
+
+## world/era.md
+
+A list of what this world does not have, item by item. Made at the first anachronism (W7). Pasted into
+every `AVOID:` so the model stops guessing.
+
+````markdown
+---
+era: <short name of this world>
+---
+# <Era name>
+
+What this world does not have:
+- <thing>: <what it would break in a picture, e.g. «a phone is a glass slab; nothing in the story uses one»>
+- <thing>: <...>
+````
+
+A film series also adds render and glamour items to the `AVOID:` of every shot (see [film.md](film.md));
+the era block is the world part, the film block is the medium part, both go in.
+
 ## <NN>/ch<NN>.md
 
 ````markdown

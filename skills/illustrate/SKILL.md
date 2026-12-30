@@ -39,7 +39,9 @@ order**, with the approved picture attached. So what never changes is locked and
 | Layer | Changes | Where |
 |---|---|---|
 | Style | never within a series | `STYLE.md` |
-| A person | when the story changes them for good: a new version | `characters/<name>-v<N>.md` |
+| A face | new version when the face changes for good | `refs/<name>-v<N>-face.png` |
+| A person (body + usual wardrobe) | new version when build, hair, or usual clothes change | `characters/<name>-v<N>.md` + `refs/<name>-v<N>.png` |
+| A body alone (no wardrobe) | new version when build or marks change, wardrobe stays | `characters/<name>-v<N>-body.md` + `refs/<name>-v<N>-body.png` |
 | A costume, thing, place, creature seen twice | by a new version | `world/<name>-v<N>.md` |
 | The scene | every picture | `<NN>/ch<NN>.md` |
 
@@ -67,15 +69,35 @@ recognisable without a sheet → step 2. Otherwise step 3.
 4. Rounds: change only what the author names. The style may be judged on the hero's face; then both lock together.
 
 ## 2. A person, a thing, a place
-1. Collect what the bible says: `Looks and habits`, `age`, relationships. Ask only what it leaves open, one at a time,
-   with your recommendation. **Height against everyone already locked is always asked.**
-2. Write both blocks and go through list **I** (a world element: **I10–I13** and **W**).
-3. The sheet: four views of one person, plain background. Attach the first locked sheet as a style reference only.
-   Film: the casting photo comes first.
-4. Rounds until the author says yes. Save the picture to `refs/<name>-v<N>.png`.
 
-`world/era.md` says what this world does not have, item by item («no zippers, no phones, no ballpoint pens»). It goes
-into every `AVOID:`. Make it at the first anachronism.
+A character can have up to three sheets. Skip the body sheet until a scene needs it.
+
+| Sheet | What | When |
+|---|---|---|
+| Face | head and shoulders, plain background, casting photo | film: first; drawn: rolled into the wardrobe sheet |
+| Wardrobe | four views, usual clothes | always |
+| Body | four views, era-appropriate minimal covering | only when a scene needs it: costume change, wound, state of undress, swim |
+
+Close shots attach the face; full figures attach the wardrobe sheet; the body sheet is only for the cases
+above. A new face or body starts a new `v<N>`; the wardrobe follows.
+
+1. Read the bible: `Looks and habits`, `age`, relationships. Ask only what it leaves open, one at a time, with
+   your recommendation. **Height against everyone already locked is always asked.**
+2. Write both blocks and go through list **I** (a world element: **I10–I13** and **W**).
+3. **Film:** the casting photo comes first (see [film.md](references/film.md)). 3–4 candidates from the same
+   `locked-full`; the author picks one. Locked → `refs/<name>-v<N>-face.png`.
+4. The wardrobe sheet: four views of one person (front, three-quarter, profile, face close-up), plain
+   background, neutral expression, even light, in the character's usual clothes. Attach the first locked
+   sheet as a style reference only. Locked → `refs/<name>-v<N>.png` and `characters/<name>-v<N>.md`.
+5. **Body sheet** only if a scene needs it: same person, era-appropriate minimal covering (no zippers, no
+   elastic, no synthetic weave — see `world/era.md`), front + three-quarter + profile + **back** view, all
+   full body at the same scale, even light. The `locked-full` here has no `clothes` line; what covers the
+   body is named in the `prompt` block, not in `locked-full`. Locked → `refs/<name>-v<N>-body.png` and
+   `characters/<name>-v<N>-body.md`.
+6. Rounds until the author says yes.
+
+`world/era.md` says what this world does not have, item by item («no zippers, no phones, no ballpoint pens»).
+It goes into every `AVOID:`. Make it at the first anachronism.
 
 ## 3. A chapter
 1. **The moment.** The row's `picture`, or two or three candidates: what happens, an exact quote from the text, who is
@@ -111,6 +133,4 @@ rounds on one defect → stop and say so. Tell what you found and what you propo
 ## Rules
 - Locked means the author said yes. «Лучше» is not a yes.
 - A locked block is never edited to fit a shot: use the short one, change the scene, or make a new version.
-- Nothing sexual with anyone under 18, whatever the style; I9 in the list says how minors are drawn.
-- No real person's face, and no picture the author has no right to use, as a reference.
 - `check` proves size and wording, not that the picture is good. Only eyes do.
